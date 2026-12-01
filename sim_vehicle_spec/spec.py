@@ -35,7 +35,7 @@ SECTIONS = {
     "tires": (("friction",), ("lat_stiff_max_load", "lat_stiff_value", "long_stiff_value",
                               "friction_vs_slip", "front", "rear")),
     "brakes": (("max_brake_torque",), ("hold_brake_torque", "distribution", "dead_time",
-                                        "time_constant", "abs", "estimator")),
+                                        "time_constant", "abs", "estimator", "blending")),
     "powertrain": (("model",),
                    ("max_drive_torque", "component", "params", "drive_axle", "front_drive_share", "gear_ratio", "motor_peak_torque",
                     "motor_peak_power", "motor_max_rpm", "motor_time_constant",
@@ -167,6 +167,9 @@ SUBSECTIONS = {
     ("brakes", "abs"): ("enabled", "slip_release", "slip_reapply", "release_rate",
                         "apply_rate", "min_speed"),
     ("brakes", "estimator"): ("slip_offset",),
+    # the friction brakes' lead over the regen fade, s (sim_vehicle_ecu's regen_blend_lead;
+    # scensim issue 222)
+    ("brakes", "blending"): ("lead",),
     ("powertrain", "traction_control"): ("enabled", "slip_limit", "slip_reapply",
                                          "release_rate", "apply_rate"),
     # sim_vehicle_ecu's regen slip control, by its fields' names without regen_ (scensim issue
@@ -470,6 +473,11 @@ def validate(doc, where="spec"):
                 fail(f"{where_s}.carla: missing blueprint")
             _check_intensity(t, carla, f"{where_s}.carla", fail)
     _check_bodies(doc, fail)
+    blending = (doc.get("brakes") or {}).get("blending")
+    if blending is not None:
+        lead = blending.get("lead") if isinstance(blending, dict) else None
+        if isinstance(lead, bool) or not isinstance(lead, (int, float)) or lead < 0:
+            fail(f"brakes.blending.lead: {lead!r} is not a time >= 0 (s)")
     for key, entry in (doc.get("provenance") or {}).items():
         head = key.split(".")[0]
         if head not in TOP:
@@ -662,7 +670,8 @@ PHYSICS_SECTIONS = ("geometry", "inertia", "wheels", "tires", "brakes", "powertr
 # (scensim issue 100, 2026-11-22: a step's ABS retune moved physics_hash while every CARLA
 # output stayed byte for byte the same).
 ONBOARD_COMPUTER = (("brakes", "abs"), ("brakes", "estimator"), ("brakes", "esc"),
-                    ("powertrain", "traction_control"), ("powertrain", "regen_slip_control"))
+                    ("brakes", "blending"), ("powertrain", "traction_control"),
+                    ("powertrain", "regen_slip_control"))
 
 
 def _canonical(value):

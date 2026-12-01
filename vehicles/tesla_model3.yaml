@@ -87,6 +87,9 @@ brakes:
   # The brake module's slip estimate: each wheel's slip over |v| + slip_offset (m/s). The car's
   # own computer, independent of the simulator's tyre: ABS and TC are tuned against it.
   estimator: {slip_offset: 4.0}
+  # Regen blending (ev): the friction brakes take regen as it will be `lead` s ahead, so as
+  # regen fades out at low speed they hand over at once (the hydraulics' lag less the motor's).
+  blending: {lead: 0.10}
 
 powertrain:
   # The seam (docs/design.md, "Powertrain"): `ideal` realizes Autoware's acceleration as
@@ -353,6 +356,7 @@ provenance:
   brakes.dead_time: {assumed: true, basis: "a brake-by-wire booster (Model 3: Bosch iBooster) builds pressure in ~0.1-0.2 s; dead time of order 0.1 s"}
   brakes.time_constant: {assumed: true, basis: "with dead_time: ~95 % of the requested pressure 0.26 s after the request"}
   brakes.abs: {assumed: true, basis: "tuned in Isaac (scensim issue 100 step b, 2026-11-22: aib.steptest brake_100 and issue 100's brake_10 and brake_20 at PhysX slip denominators 1, 1 and 0.1 m/s): release past 0.2 / reapply below 0.05 at 8 / 4 per s stopped shortest of 13 settings from 100 km/h (39.55 m) and 20 m/s (20.04 m), and from 10 m/s within 4.1 % of mu g (5.39 m), locking 2 frames; at 0.25 / 0.15 (tuned 2026-10-19 at denominators 4) it stopped 9.5 % long from 10 m/s"}
+  brakes.blending: {basis: "dead_time + time_constant - powertrain.motor_time_constant (0.08 + 0.06 - 0.04 s): through the regen fade the friction brakes then deliver what the motor gives up as it gives it up; issue 222 (scensim): without it vehicle_check's brake -4.0 fell 0.28 to 0.37 m/s^2 short through 3 to 1 m/s, with it within 0.07 (B2), and the dry emergency stop's dip of 0.5 m/s^2 went (B3)"}
   brakes.estimator: {assumed: true, basis: "the brake module's own slip estimate, which the ABS and TC thresholds are tuned against: 4 m/s, as since roadmap 055 (scensim issue 100: kept when PhysX's denominators fell to 1, since the car's computer cannot know the simulator's tyre; at 1 m/s the TC limits would need retuning, issue 103)"}
   powertrain.max_drive_torque: {basis: "chosen: ~8 m/s^2, beyond what Autoware asks (ideal)"}
   powertrain.drive_axle: {basis: "Model 3 RWD: one rear permanent-magnet motor (3D7), no front motor (Tesla Model 3 owner's manual, Motor Type(s))"}

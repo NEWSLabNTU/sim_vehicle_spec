@@ -95,6 +95,7 @@ footprint and height these give.
 | `brakes.distribution` | `brake_distribution` | `dynamic_axle_load` (ideal / EBD) or `static` |
 | `brakes.dead_time`, `time_constant` | `brake_dead_time`, `brake_time_constant` | `ev`: the hydraulics, a pure delay then a first-order pressure lag, s |
 | `brakes.abs.{enabled, slip_release, slip_reapply, release_rate, apply_rate, min_speed}` | `abs_*` | `ev`: per wheel, the pressure factor falls at `release_rate` (1/s) while the wheel's slip is past `slip_release`, climbs at `apply_rate` once within `slip_reapply`; off below `min_speed` m/s |
+| `brakes.blending.lead` | `regen_blend_lead` | `ev`: s, the friction brakes take regen as it will be this long ahead, so as regen fades out at low speed the two hand over at once; the hydraulics' `dead_time` + `time_constant` less `powertrain.motor_time_constant`; absent, 0 (no lead). The onboard computer's: not in `physics_hash` (scensim issue 222) |
 | `brakes.estimator.slip_offset` | `est_slip_offset` | `ev`: the brake module's slip estimate divides each wheel's slip speed by its road speed plus this (m/s, default 4.0). It is the car's own computer, so it is independent of `isaac.physx`'s slip denominators, which only the simulator's tyre sees; ABS and TC are tuned against it |
 | `powertrain.model` | `powertrain` | `ideal` or `ev`; `component`: the user's own control component (scensim roadmap 091); `physx`, `fmu` reserved (design.md) |
 | `powertrain.component` | none | `component`, required: the name of its entry point in group `scensim.vehicle_components` (sim_vehicle_ecu's `component` module) |
@@ -433,8 +434,9 @@ packages' and warns.
 sections `geometry`, `inertia`, `wheels`, `tires`, `brakes`, `powertrain`, `resistance`,
 `steering`, `suspension` (a missing one as null) and one more key, `"carla.physics"`, holding
 `carla.physics` (null without it). The onboard computer's tuning inside those sections is left
-out: `brakes.abs`, `brakes.estimator`, `brakes.esc`, `powertrain.traction_control` and
-`powertrain.regen_slip_control` (`spec.ONBOARD_COMPUTER`, what sim_vehicle_ecu reads). On CARLA
+out: `brakes.abs`, `brakes.estimator`, `brakes.esc`, `brakes.blending`,
+`powertrain.traction_control` and `powertrain.regen_slip_control` (`spec.ONBOARD_COMPUTER`,
+what sim_vehicle_ecu reads). On CARLA
 the car runs no computer of ours. The CARLA world server turns CARLA's own ABS and traction
 control off and reads none of these keys, acb reads none, and `carla_physics*.yaml` holds none.
 So an ECU retune does not move the pedal maps' key, and a test on every car and body checks that

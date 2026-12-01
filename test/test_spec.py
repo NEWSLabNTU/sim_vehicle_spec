@@ -632,6 +632,7 @@ class OnboardComputerTest(unittest.TestCase):
     PERTURB = {("brakes", "abs"): {"enabled": True, "slip_release": 0.33, "slip_reapply": 0.01,
                                    "release_rate": 3.0, "apply_rate": 2.0, "min_speed": 0.7},
                ("brakes", "estimator"): {"slip_offset": 2.5},
+               ("brakes", "blending"): {"lead": 0.05},
                ("powertrain", "regen_slip_control"): {"slip_release": 0.4, "grip_share": 0.5},
                ("powertrain", "traction_control"): {"enabled": False, "slip_limit": 0.4,
                                                     "slip_reapply": 0.2, "release_rate": 1.0,
@@ -677,8 +678,30 @@ class OnboardComputerTest(unittest.TestCase):
 
     def test_the_onboard_sections_are_exactly_the_ecus(self):
         self.assertEqual({f"{s}.{k}" for s, k in specmod.ONBOARD_COMPUTER},
-                         {"brakes.abs", "brakes.estimator", "brakes.esc",
+                         {"brakes.abs", "brakes.estimator", "brakes.esc", "brakes.blending",
                           "powertrain.traction_control", "powertrain.regen_slip_control"})
+
+    def test_the_shipped_blending_lead_is_the_lags_difference(self):
+        # scensim issue 222: the friction brakes lead the regen fade by the hydraulics' lag less
+        # the motor's; a retune of either lag must move the lead with it
+        d = doc()
+        b, p = d["brakes"], d["powertrain"]
+        self.assertAlmostEqual(b["blending"]["lead"],
+                               b["dead_time"] + b["time_constant"] - p["motor_time_constant"])
+
+    def test_a_blending_lead_must_be_a_time(self):
+        for bad in (-0.1, "0.1", True):
+            d = doc()
+            d["brakes"]["blending"] = {"lead": bad}
+            with self.assertRaises(specmod.SpecError, msg=repr(bad)):
+                specmod.validate(d)
+        d = doc()
+        d["brakes"]["blending"] = {"lead": 0.1, "ahead": 1}
+        with self.assertRaises(specmod.SpecError):
+            specmod.validate(d)
+        d = doc()
+        d["brakes"]["blending"] = {"lead": 0.0}
+        specmod.validate(d)
 
     def test_a_slip_offset_must_be_a_speed(self):
         d = doc()

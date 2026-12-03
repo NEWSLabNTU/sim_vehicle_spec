@@ -3,7 +3,7 @@
 # runs depends on the event, as in scensim's ci.yml and sim_vehicle_ecu's.
 #
 #   pull_request   the PR lane (`pr`): the generated files' staleness check, the Python tests
-#                  and pyflakes on the Pythons of the ROS releases we support (Humble 3.10,
+#                  and ruff F on the Pythons of the ROS releases we support (Humble 3.10,
 #                  Jazzy 3.12), and the Rust reader's tests, rustfmt and clippy (`just check`);
 #                  a plain runner, no image: nothing here needs ROS
 #   merge_group    the queue lane (`queue`): `colcon build` as a workspace builds the package,
@@ -50,14 +50,16 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Tools
-        run: python -m pip install -q pytest pyflakes pyyaml
+        run: python -m pip install -q pytest pyyaml "ruff==0.16.10"
       - name: Generated files up to date
         run: python -m sim_vehicle_spec.gen --check
-      - name: Tests and pyflakes
+      - name: Tests and ruff F
         run: |
+          set -e
           start=$(date +%s)
           python -m pytest -q -p no:cacheprovider test
-          python -m pyflakes sim_vehicle_spec test
+          # pyflakes over every Python file here, at the ruff version scensim's CI image pins
+          ruff check --isolated --select F --output-format github .
           echo "python ${{ matrix.python }}: $(( $(date +%s) - start )) s" >> "$GITHUB_STEP_SUMMARY"
 
   rust:

@@ -1,0 +1,276 @@
+# The simulated Nissan Micra: a Micra K12 1.2 16V (80 PS, 5-speed manual) on CARLA 0.9.16's
+# vehicle.nissan.micra body (scensim issue 171: a small car for czp's E1).
+#
+# The body is CARLA's asset, so `geometry` is the body's, measured (scensim_carla_world
+# blueprint_boxes_0.9.16.yaml); it differs from the K12's (wheel base 2430 mm, length 3715 mm).
+# The K12's petrol engine and gearbox are stood in for by the `ev` model's single gear, its
+# envelope sized so the car accelerates as the K12 does (0-100 km/h in 13.9 s): carla_physics.yaml
+# needs an `ev`. Values marked `assumed: true` under `provenance` are estimates.
+spec_version: 2
+name: nissan_micra
+description: Nissan Micra K12 1.2 (80 PS) on the CARLA 0.9.16 vehicle.nissan.micra body; single-gear stand-in for the petrol drivetrain
+
+body:
+  catalogue_model: vehicle.nissan.micra
+  ground_clearance: 0.15
+
+geometry:
+  wheel_base: 2.490
+  wheel_tread: 1.401
+  wheel_radius: 0.340
+  wheel_width: 0.175
+  front_overhang: 0.644
+  rear_overhang: 0.500
+  left_overhang: 0.222
+  right_overhang: 0.222
+  vehicle_height: 1.501
+  max_steer_angle: 0.55
+
+mirror:
+  min_longitudinal_offset: 1.2
+  max_longitudinal_offset: 2.4
+  min_lateral_offset: -1.0
+  max_lateral_offset: 1.0
+  min_height_offset: 0.8
+  max_height_offset: 1.3
+
+inertia:
+  mass: 1005.0                # kg, kerb (1.2 16V, 975-1035)
+  com_front_fraction: 0.62    # front-engined, front-drive
+  com_lateral: 0.0
+  com_height: 0.55
+  inertia_box: [3.633, 1.845, 1.501]
+
+wheels:
+  mass: 14.0
+  damping_rate: 0.25
+
+tires:
+  friction: 1.0
+  lat_stiff_max_load: 2.0
+  lat_stiff_value: 17.0
+  long_stiff_value: 2512.5    # kg (x g): 10 x a quarter-car rest load, as the Model 3's
+  friction_vs_slip: [[0.0, 1.0], [0.1, 1.0], [1.0, 0.8]]
+
+brakes:
+  max_brake_torque: 2000.0    # N m per wheel: past the tires, so a stop is friction-limited
+  hold_brake_torque: 1000.0
+  distribution: dynamic_axle_load   # EBD (standard on the K12)
+  dead_time: 0.10             # s, vacuum booster and hydraulics
+  time_constant: 0.08         # s
+  abs: {enabled: true, slip_release: 0.2, slip_reapply: 0.05, release_rate: 8.0, apply_rate: 4.0, min_speed: 1.5}
+  estimator: {slip_offset: 4.0}
+
+powertrain:
+  model: ev
+  max_drive_torque: 1000.0    # N m per wheel (ideal only)
+  drive_axle: front
+  gear_ratio: 17.56           # K12 1st gear 3.727 x final 4.067, scaled to the body's wheel (0.34 / 0.2935)
+  motor_peak_torque: 99.0     # N m: the engine's 110 N m through a 0.90 driveline
+  motor_peak_power: 37700.0   # W: sized to 0-100 km/h in 13.9 s (0.71 of the engine's 53 kW at the wheels)
+  motor_max_rpm: 23000.0      # the taper near the K12's 167 km/h
+  motor_time_constant: 0.15   # s, throttle, engine and driveline
+  regen_max_torque: 10.0      # N m at the motor: engine braking, ~0.5 m/s^2 on the overrun
+  regen_max_power: 20000.0
+  regen_fade_speeds: [1.0, 3.0]
+  traction_control: {enabled: false, slip_limit: 0.25, slip_reapply: 0.15, release_rate: 20.0, apply_rate: 5.0}
+
+resistance:
+  rolling_coefficient: 0.011
+  drag_coefficient: 0.33
+  frontal_area: 2.0
+  air_density: 1.2
+
+steering:
+  ackermann: true
+  time_constant: 0.0
+  rate_limit: 0.0
+
+suspension:
+  frequency: 1.5
+  damping_ratio: 0.45
+  travel: 0.18
+
+isaac:
+  physx:
+    substeps: 8
+    substep_threshold_speed: 5.0
+    min_active_slip_denominator: 1.0
+    min_passive_slip_denominator: 1.0
+    min_lateral_slip_denominator: 0.1
+    sticky_tire_threshold_speed: 0.2
+    sticky_tire_threshold_time: 1.0
+    longitudinal_sticky_tire_damping: 200.0
+    lateral_sticky_tire_damping: 3200.0
+
+carla:
+  physics:
+    tire_friction_scale: 1.2
+    drag_area: 2.769            # m^2: the body's box, 1.845 x 1.501 m
+    body_com: [0.0, 0.0, 0.781]
+    rear_axle_x: -1.317
+    max_steer_angle_deg: 70.0   # TO MEASURE: CARLA's vehicle.nissan.micra front wheels
+    engine_moi: 0.05
+    engine_damping: 0.01
+
+sensor_kit:
+  mount: {x: 0.9, y: 0.0, z: 1.75, roll: 0.0, pitch: 0.0, yaw: 0.0}
+
+sensors:
+  top:
+    type: lidar
+    calibration_key: velodyne_top_base_link   # the key in sensor_kit_calibration.yaml
+    link: top_base_link                       # URDF link the mount places
+    frame: top                                # frame_id of the messages (child of link, identity)
+    topic: /sensing/lidar/top/pointcloud_before_sync
+    mount: {x: 0.0, y: 0.0, z: 0.0, roll: 0.0, pitch: 0.0, yaw: 1.575}
+    channels: 128
+    rate_hz: 20.0
+    range: 200.0
+    vertical_fov: [-25.0, 15.0]   # deg (CARLA's ray-cast lidar beside it)
+    isaac:
+      enabled: true
+      config: OS1
+      variant: OS1_REV7_128ch20hz1024res
+    carla:
+      key: top
+      # The semantic lidar: the ray-cast lidar's points (no dropoff, no noise: what the
+      # ray-cast one ran with) plus each hit's semantic tag and incidence, from which
+      # acb_bridge makes the intensity below. The ray-cast lidar's own intensity is the
+      # atmosphere's attenuation by range alone (1.0, so 255, with none), the same on road
+      # and car; a detector that reads intensity (TransFusion) then sees nothing.
+      blueprint: sensor.lidar.ray_cast_semantic
+      # channels, range, rotation_frequency (rate_hz) and the vertical field of view come
+      # from the fields above; these are CARLA's own.
+      attributes:
+        points_per_second: 2621440
+        sensor_tick: 0.0
+        horizontal_fov: 360.0
+      # Intensity (uint8) = reflectance[tag] x cos(incidence), clamped to 0-255: a
+      # reflectivity-reporting lidar (Hesai/Ouster-like: diffuse 0-100, retroreflectors
+      # above) on Lambertian surfaces. Dark road and grey ground low, painted lines, cars and
+      # structures higher, signs retroreflective. Roadmap 074 S5 (swb 118): a replay with
+      # road 5 and everything else 60 brought TransFusion's detection of the oncoming car
+      # from 0 to 0.97 of frames at 10-20 m; one flat value (20 or 255) detects nothing.
+      intensity:
+        default: 30
+        reflectance:
+          NONE: 30
+          Roads: 5
+          RoadLines: 50
+          Sidewalks: 12
+          Ground: 12
+          Terrain: 20
+          Water: 2
+          RailTrack: 15
+          Bridge: 25
+          Buildings: 40
+          Walls: 40
+          Fences: 45
+          GuardRail: 60
+          Poles: 50
+          TrafficLight: 50
+          TrafficSigns: 150
+          Vegetation: 45
+          Static: 40
+          Dynamic: 45
+          Other: 30
+          Sky: 0
+          Pedestrians: 50
+          Rider: 50
+          Car: 90
+          Truck: 90
+          Bus: 90
+          Train: 80
+          Motorcycle: 80
+          Bicycle: 60
+  camera6:
+    type: camera
+    calibration_key: camera6/camera_link
+    link: camera6/camera_link
+    frame: camera6/camera_optical_link
+    topic: /sensing/camera/camera6/image_raw
+    info_topic: /sensing/camera/camera6/camera_info
+    mount: {x: 0.0, y: 0.0, z: 0.0, roll: 0.0, pitch: 0.0, yaw: 0.0}
+    width: 1280
+    height: 720
+    horizontal_fov: 74.5    # deg
+    rate_hz: 10.0
+    isaac:
+      # Off as on csb today: traffic lights reach Autoware by V2X (fusion only), not this camera.
+      enabled: false
+    carla:
+      key: camera6/camera_link
+      blueprint: sensor.camera.rgb
+  imu:
+    type: imu
+    calibration_key: imu_link
+    link: imu_link
+    frame: imu_link
+    topic: /sensing/imu/imu_link/imu_raw
+    mount: {x: 0.0, y: 0.0, z: 0.0, roll: 3.14159265359, pitch: 0.0, yaw: 3.14159265359}
+    isaac:
+      enabled: true
+    carla:
+      key: imu_link
+      blueprint: sensor.other.imu
+      attributes:
+        sensor_tick: 0.01
+  gnss:
+    type: gnss
+    calibration_key: gnss_link
+    link: gnss_link
+    frame: gnss_link
+    topic: /sensing/gnss/gnss_link/nav_sat_fix
+    mount: {x: -0.1, y: 0.0, z: -0.2, roll: 0.0, pitch: 0.0, yaw: 0.0}
+    rate_hz: 10.0
+    isaac:
+      enabled: true
+    carla:
+      key: gnss_link
+      blueprint: sensor.other.gnss
+
+# Where each number comes from. `assumed: true` marks an estimate to replace with a
+# measurement when one exists.
+provenance:
+  body.ground_clearance: {assumed: true, basis: "a small hatchback's unladen clearance; no K12 figure found"}
+  geometry: {basis: "CARLA 0.9.16 vehicle.nissan.micra, measured (scensim_carla_world blueprint_boxes_0.9.16.yaml): box 3.633 x 1.845 x 1.501 m centred on the actor origin, axles at +1.173 and -1.317 m, track 1.401 m, wheel radius 0.34 m; the overhangs from the box about the axles, the side overhangs from the box's width about the track. The K12 itself: wheel base 2430 mm, length 3715 mm, width 1660 mm, height 1540 mm (Nissan UK Micra brochure, 2005)"}
+  geometry.wheel_width: {assumed: true, basis: "the K12's 165/70R14 or 175/60R15 tyres (Nissan UK brochure, 2005)"}
+  geometry.max_steer_angle: {assumed: true, basis: "a small car's planning limit; no K12 turning circle found"}
+  mirror: {assumed: true, basis: "scaled from the Model 3's to the body"}
+  inertia.mass: {basis: "Micra K12 1.2 16V (80 PS) kerb mass 975-1035 kg (Nissan UK brochure, 2005); 1005 kg, the middle"}
+  inertia.com_front_fraction: {assumed: true, basis: "a front-engined front-drive hatchback; the K12's axle limits are 840 kg front and 780 kg rear (Nissan UK brochure, 2005)"}
+  inertia.com_height: {assumed: true, basis: "a small hatchback 1.5 m tall"}
+  inertia.inertia_box: {assumed: true, basis: "uniform box of the body"}
+  wheels.mass: {assumed: true, basis: "a 14 in steel wheel and tyre"}
+  tires: {assumed: true, basis: "dry asphalt; as the Model 3's"}
+  brakes.max_brake_torque: {basis: "chosen past the tire limit, so a stop is friction-limited, as the Model 3's"}
+  brakes.distribution: {basis: "ABS with EBD and brake assist standard on the K12 (Nissan UK brochure, 2005)"}
+  brakes.dead_time: {assumed: true, basis: "a vacuum-boosted hydraulic system, slower than the Model 3's brake-by-wire (0.08 s)"}
+  brakes.time_constant: {assumed: true, basis: "with dead_time: ~95 % of the requested pressure 0.34 s after the request"}
+  brakes.abs: {assumed: true, basis: "the Model 3's tuning (scensim issue 100); not tuned on this car"}
+  brakes.estimator: {assumed: true, basis: "the Model 3's"}
+  powertrain.max_drive_torque: {basis: "chosen: beyond what Autoware asks (ideal)"}
+  powertrain.drive_axle: {basis: "the K12 is front-wheel drive"}
+  powertrain.gear_ratio: {basis: "the K12 1.2 16V's first gear 3.727 and final drive 4.067 (Nissan UK brochure, 2005), x 0.34 / 0.2935 m (the body's wheel against the 165/70R14 tyre's). One gear stands in for the five: the ev model has one, and carla_physics.yaml needs an ev"}
+  powertrain.motor_peak_torque: {assumed: true, basis: "the engine's 110 N m at 3600 rpm (Nissan UK brochure, 2005) x 0.90, an assumed manual driveline's efficiency"}
+  powertrain.motor_peak_power: {assumed: true, basis: "sized on a point-mass model (1080 kg with a driver, the resistance below, the front axle's static load x mu 1.0 as the traction cap) to the K12 1.2 16V's 0-100 km/h in 13.9 s (0-62 mph, Nissan UK brochure, 2005): 37.7 kW, 0.71 of the engine's 59 kW x 0.90. A single gear at the engine's peak power would reach 100 km/h in 9.9 s; the gaps between gears and the engine off its peak are what the 0.71 stands for"}
+  powertrain.motor_max_rpm: {assumed: true, basis: "the taper near the K12's 167 km/h (Nissan UK brochure, 2005): the point-mass model's top speed is 157 km/h"}
+  powertrain.motor_time_constant: {assumed: true, basis: "a cable-throttle petrol engine's torque build-up through a manual driveline"}
+  powertrain.regen_max_torque: {assumed: true, basis: "engine braking in gear on the overrun, ~0.5 m/s^2; regen stands for it"}
+  powertrain.regen_max_power: {assumed: true, basis: "the engine-braking stand-in's power cap"}
+  powertrain.traction_control: {basis: "the K12 has no traction control (Nissan UK brochure, 2005: ABS, EBD and brake assist)"}
+  resistance.rolling_coefficient: {assumed: true, basis: "a small car's tyres, Crr 0.010-0.012"}
+  resistance.drag_coefficient: {assumed: true, basis: "a small hatchback's; no K12 figure found"}
+  resistance.frontal_area: {assumed: true, basis: "0.8 of the K12's width x height (1.66 x 1.54 m)"}
+  suspension: {assumed: true, basis: "a small car's ride"}
+  isaac.physx: {basis: "the Model 3's (csb roadmap 043, scensim issues 100 and 102)"}
+  carla.physics.tire_friction_scale: {assumed: true, basis: "the Model 3's measured 1.2 (roadmap 051 K3); to measure on this body"}
+  carla.physics.drag_area: {assumed: true, basis: "UE4's PhysX vehicle drags with ChassisWidth x ChassisHeight; the body's box, 1.845 x 1.501 m"}
+  carla.physics.body_com: {assumed: true, basis: "the centre of the body's box"}
+  carla.physics.rear_axle_x: {basis: "measured: scensim_carla_world blueprint_boxes_0.9.16.yaml axles"}
+  carla.physics.max_steer_angle_deg: {assumed: true, basis: "to read from CARLA's physics control for the body"}
+  carla.physics.engine_moi: {assumed: true, basis: "the Model 3's: the single gear stands in for the engine"}
+  carla.physics.engine_damping: {assumed: true, basis: "the Model 3's"}
+  sensor_kit: {assumed: true, basis: "the Model 3's kit on the Micra's roof"}
+  sensors: {basis: "the Model 3's kit (acb acb_sensor_kit calibration)"}

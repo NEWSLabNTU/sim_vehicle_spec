@@ -1,0 +1,278 @@
+# The simulated fire pumper: a two-axle US custom pumper (Pierce Enforcer class: Cummins L9
+# 450 hp, Allison 3000 EVS, air brakes) on CARLA 0.9.16's vehicle.carlamotors.firetruck body
+# (scensim issue 171: a heavy vehicle for czp's E1, slow to accelerate and to brake).
+#
+# The body is CARLA's asset, so `geometry` is the body's, measured (scensim_carla_world
+# blueprint_boxes_0.9.16.yaml). The diesel and the six-speed automatic are stood in for by the
+# `ev` model's single gear (carla_physics.yaml needs an `ev`), its power the share of the rated
+# power that reproduces the Micra K12's published acceleration. The air brakes' lag meets
+# FMVSS 121's actuation time, their torque NFPA 1901's stop from 20 mph. Values marked
+# `assumed: true` under `provenance` are estimates.
+spec_version: 2
+name: carlamotors_firetruck
+description: Two-axle US custom fire pumper (450 hp diesel, air brakes, in service) on the CARLA 0.9.16 vehicle.carlamotors.firetruck body; single-gear stand-in for the diesel drivetrain
+
+body:
+  catalogue_model: vehicle.carlamotors.firetruck
+  ground_clearance: 0.25
+
+geometry:
+  wheel_base: 4.995
+  wheel_tread: 2.022
+  wheel_radius: 0.570
+  wheel_width: 0.315
+  front_overhang: 1.664
+  rear_overhang: 1.809
+  left_overhang: 0.4345
+  right_overhang: 0.4345
+  vehicle_height: 3.827
+  max_steer_angle: 0.60
+
+mirror:
+  min_longitudinal_offset: 2.5
+  max_longitudinal_offset: 4.0
+  min_lateral_offset: -1.8
+  max_lateral_offset: 1.8
+  min_height_offset: 1.5
+  max_height_offset: 2.8
+
+inertia:
+  mass: 18000.0               # kg, in service (water, hose, crew): 0.88 of a 45,000 lb GVWR
+  com_front_fraction: 0.40
+  com_lateral: 0.0
+  com_height: 1.30
+  inertia_box: [8.468, 2.891, 3.827]
+
+wheels:
+  mass: 120.0
+  damping_rate: 0.25
+
+tires:
+  friction: 1.0
+  lat_stiff_max_load: 2.0
+  lat_stiff_value: 17.0
+  long_stiff_value: 45000.0   # kg (x g): 10 x a quarter-truck rest load, as the Model 3's
+  friction_vs_slip: [[0.0, 1.0], [0.1, 1.0], [1.0, 0.8]]
+
+brakes:
+  max_brake_torque: 16700.0   # N m per wheel: 6.5 m/s^2 at 18 t, NFPA 1901's stop from 20 mph
+  hold_brake_torque: 8000.0
+  distribution: static
+  dead_time: 0.20             # s, air brakes: valve and line fill
+  time_constant: 0.30         # s, chamber pressure build-up
+  abs: {enabled: true, slip_release: 0.2, slip_reapply: 0.05, release_rate: 8.0, apply_rate: 4.0, min_speed: 1.5}
+  estimator: {slip_offset: 4.0}
+
+powertrain:
+  model: ev
+  max_drive_torque: 15000.0   # N m per wheel (ideal only)
+  drive_axle: rear
+  gear_ratio: 18.08           # Allison 3000 1st 3.49 x rear axle 4.89, scaled to the body's wheel (0.57 / 0.538)
+  motor_peak_torque: 1441.0   # N m: the engine's 1695 N m through a 0.85 driveline
+  motor_peak_power: 203000.0  # W: 0.71 of the engine's 286 kW at the wheels, the Micra's share
+  motor_max_rpm: 9200.0       # the taper near a governed 66 mph
+  motor_time_constant: 0.30   # s, diesel and torque converter
+  regen_max_torque: 284.0     # N m at the motor: engine brake, ~0.5 m/s^2 on the overrun
+  regen_max_power: 100000.0
+  regen_fade_speeds: [1.0, 3.0]
+  traction_control: {enabled: true, slip_limit: 0.25, slip_reapply: 0.15, release_rate: 20.0, apply_rate: 5.0}
+
+resistance:
+  rolling_coefficient: 0.007
+  drag_coefficient: 0.70
+  frontal_area: 7.5
+  air_density: 1.2
+
+steering:
+  ackermann: true
+  time_constant: 0.0
+  rate_limit: 0.0
+
+suspension:
+  frequency: 1.8
+  damping_ratio: 0.40
+  travel: 0.20
+
+isaac:
+  physx:
+    substeps: 8
+    substep_threshold_speed: 5.0
+    min_active_slip_denominator: 1.0
+    min_passive_slip_denominator: 1.0
+    min_lateral_slip_denominator: 0.1
+    sticky_tire_threshold_speed: 0.2
+    sticky_tire_threshold_time: 1.0
+    longitudinal_sticky_tire_damping: 200.0
+    lateral_sticky_tire_damping: 3200.0
+
+carla:
+  physics:
+    tire_friction_scale: 1.2
+    drag_area: 11.064           # m^2: the body's box, 2.891 x 3.827 m
+    body_com: [-0.253, 0.0, 1.913]
+    rear_axle_x: -2.678
+    max_steer_angle_deg: 70.0   # TO MEASURE: CARLA's vehicle.carlamotors.firetruck front wheels
+    engine_moi: 0.05
+    engine_damping: 0.01
+
+sensor_kit:
+  mount: {x: 2.5, y: 0.0, z: 3.95, roll: 0.0, pitch: 0.0, yaw: 0.0}
+
+sensors:
+  top:
+    type: lidar
+    calibration_key: velodyne_top_base_link   # the key in sensor_kit_calibration.yaml
+    link: top_base_link                       # URDF link the mount places
+    frame: top                                # frame_id of the messages (child of link, identity)
+    topic: /sensing/lidar/top/pointcloud_before_sync
+    mount: {x: 0.0, y: 0.0, z: 0.0, roll: 0.0, pitch: 0.0, yaw: 1.575}
+    channels: 128
+    rate_hz: 20.0
+    range: 200.0
+    vertical_fov: [-25.0, 15.0]   # deg (CARLA's ray-cast lidar beside it)
+    isaac:
+      enabled: true
+      config: OS1
+      variant: OS1_REV7_128ch20hz1024res
+    carla:
+      key: top
+      # The semantic lidar: the ray-cast lidar's points (no dropoff, no noise: what the
+      # ray-cast one ran with) plus each hit's semantic tag and incidence, from which
+      # acb_bridge makes the intensity below. The ray-cast lidar's own intensity is the
+      # atmosphere's attenuation by range alone (1.0, so 255, with none), the same on road
+      # and car; a detector that reads intensity (TransFusion) then sees nothing.
+      blueprint: sensor.lidar.ray_cast_semantic
+      # channels, range, rotation_frequency (rate_hz) and the vertical field of view come
+      # from the fields above; these are CARLA's own.
+      attributes:
+        points_per_second: 2621440
+        sensor_tick: 0.0
+        horizontal_fov: 360.0
+      # Intensity (uint8) = reflectance[tag] x cos(incidence), clamped to 0-255: a
+      # reflectivity-reporting lidar (Hesai/Ouster-like: diffuse 0-100, retroreflectors
+      # above) on Lambertian surfaces. Dark road and grey ground low, painted lines, cars and
+      # structures higher, signs retroreflective. Roadmap 074 S5 (swb 118): a replay with
+      # road 5 and everything else 60 brought TransFusion's detection of the oncoming car
+      # from 0 to 0.97 of frames at 10-20 m; one flat value (20 or 255) detects nothing.
+      intensity:
+        default: 30
+        reflectance:
+          NONE: 30
+          Roads: 5
+          RoadLines: 50
+          Sidewalks: 12
+          Ground: 12
+          Terrain: 20
+          Water: 2
+          RailTrack: 15
+          Bridge: 25
+          Buildings: 40
+          Walls: 40
+          Fences: 45
+          GuardRail: 60
+          Poles: 50
+          TrafficLight: 50
+          TrafficSigns: 150
+          Vegetation: 45
+          Static: 40
+          Dynamic: 45
+          Other: 30
+          Sky: 0
+          Pedestrians: 50
+          Rider: 50
+          Car: 90
+          Truck: 90
+          Bus: 90
+          Train: 80
+          Motorcycle: 80
+          Bicycle: 60
+  camera6:
+    type: camera
+    calibration_key: camera6/camera_link
+    link: camera6/camera_link
+    frame: camera6/camera_optical_link
+    topic: /sensing/camera/camera6/image_raw
+    info_topic: /sensing/camera/camera6/camera_info
+    mount: {x: 0.0, y: 0.0, z: 0.0, roll: 0.0, pitch: 0.0, yaw: 0.0}
+    width: 1280
+    height: 720
+    horizontal_fov: 74.5    # deg
+    rate_hz: 10.0
+    isaac:
+      # Off as on csb today: traffic lights reach Autoware by V2X (fusion only), not this camera.
+      enabled: false
+    carla:
+      key: camera6/camera_link
+      blueprint: sensor.camera.rgb
+  imu:
+    type: imu
+    calibration_key: imu_link
+    link: imu_link
+    frame: imu_link
+    topic: /sensing/imu/imu_link/imu_raw
+    mount: {x: 0.0, y: 0.0, z: 0.0, roll: 3.14159265359, pitch: 0.0, yaw: 3.14159265359}
+    isaac:
+      enabled: true
+    carla:
+      key: imu_link
+      blueprint: sensor.other.imu
+      attributes:
+        sensor_tick: 0.01
+  gnss:
+    type: gnss
+    calibration_key: gnss_link
+    link: gnss_link
+    frame: gnss_link
+    topic: /sensing/gnss/gnss_link/nav_sat_fix
+    mount: {x: -0.1, y: 0.0, z: -0.2, roll: 0.0, pitch: 0.0, yaw: 0.0}
+    rate_hz: 10.0
+    isaac:
+      enabled: true
+    carla:
+      key: gnss_link
+      blueprint: sensor.other.gnss
+
+# Where each number comes from. `assumed: true` marks an estimate to replace with a
+# measurement when one exists.
+provenance:
+  body.ground_clearance: {assumed: true, basis: "a custom pumper's; no figure found"}
+  geometry: {basis: "CARLA 0.9.16 vehicle.carlamotors.firetruck, measured (scensim_carla_world blueprint_boxes_0.9.16.yaml): box 8.468 x 2.891 x 3.827 m centred 0.253 m behind the actor origin, axles at +2.317 and -2.678 m, track 2.022 m, wheel radius 0.57 m; the overhangs from the box about the axles, the side overhangs from the box's width about the track"}
+  geometry.wheel_width: {assumed: true, basis: "a 315/80R22.5 steer tyre"}
+  geometry.max_steer_angle: {assumed: true, basis: "a short-wheel-base pumper's planning limit"}
+  mirror: {assumed: true, basis: "scaled to the body"}
+  inertia.mass: {assumed: true, basis: "in service, 0.88 of a 45,000 lb (20,400 kg) GVWR (Pierce Enforcer spec sheet: 18,000 lb front, 27,000 lb rear axle ratings); CARLA's own blueprint has 10,000 kg"}
+  inertia.com_front_fraction: {assumed: true, basis: "within the axle ratings' 0.40 front share"}
+  inertia.com_height: {assumed: true, basis: "a loaded water tank over the rear axle"}
+  inertia.inertia_box: {assumed: true, basis: "uniform box of the body"}
+  wheels.mass: {assumed: true, basis: "a 22.5 in truck wheel and tyre"}
+  tires: {assumed: true, basis: "dry asphalt; as the Model 3's"}
+  brakes.max_brake_torque: {basis: "NFPA 1901 (2016) 4.15.1: air brakes stop the apparatus from 20 mph within 35 ft at its estimated in-service weight; with the lag below that needs 6.5 m/s^2, 16,700 N m a wheel at 18 t on the 0.57 m wheel. FMVSS 121's 60 mph stop for a loaded single-unit truck (310 ft) then holds by a wide margin"}
+  brakes.distribution: {assumed: true, basis: "air brakes with a fixed axle split"}
+  brakes.dead_time: {assumed: true, basis: "FMVSS 121 S5.3.3.1(a): a truck's brake chamber reaches 60 psi no more than 0.45 s after the pedal; 0.20 s dead and 0.30 s build-up reach half pressure at 0.41 s"}
+  brakes.time_constant: {assumed: true, basis: "with dead_time, against FMVSS 121 S5.3.3.1(a)"}
+  brakes.abs: {assumed: true, basis: "FMVSS 121 requires ABS on air-braked trucks; the Model 3's tuning, not tuned on this vehicle"}
+  brakes.estimator: {assumed: true, basis: "the Model 3's"}
+  powertrain.max_drive_torque: {basis: "chosen: beyond what Autoware asks (ideal)"}
+  powertrain.drive_axle: {basis: "a two-axle pumper drives its rear axle"}
+  powertrain.gear_ratio: {assumed: true, basis: "Allison 3000 first gear 3.49 x an assumed rear axle 4.89 (no figure found), x 0.57 / 0.538 m (the body's wheel against a 315/80R22.5's). One gear stands in for the six: the ev model has one, and carla_physics.yaml needs an ev"}
+  powertrain.motor_peak_torque: {assumed: true, basis: "Cummins L9 450 hp, 1250 lb-ft (1695 N m) (Pierce Enforcer spec sheet) x 0.85, an assumed automatic driveline's efficiency"}
+  powertrain.motor_peak_power: {assumed: true, basis: "the engine's 336 kW x 0.85 x 0.71, the share sized on the Micra K12 (nissan_micra.yaml, powertrain.motor_peak_power); no published acceleration found for a pumper. The point-mass model then reaches 35 mph in 12.8 s, inside NFPA 1901 (2016) 4.17.2's 25 s"}
+  powertrain.motor_max_rpm: {assumed: true, basis: "the taper near a governed 65-68 mph: the point-mass model's top speed is 66 mph"}
+  powertrain.motor_time_constant: {assumed: true, basis: "a turbo diesel's torque build-up through a torque converter"}
+  powertrain.regen_max_torque: {assumed: true, basis: "engine brake on the overrun, ~0.5 m/s^2; regen stands for it"}
+  powertrain.regen_max_power: {assumed: true, basis: "the engine-brake stand-in's power cap"}
+  powertrain.traction_control: {assumed: true, basis: "automatic traction control with the air-brake ABS; the Model 3's tuning"}
+  resistance.rolling_coefficient: {assumed: true, basis: "truck tyres, Crr 0.006-0.008"}
+  resistance.drag_coefficient: {assumed: true, basis: "a box truck's; no fire apparatus figure found"}
+  resistance.frontal_area: {assumed: true, basis: "a 2.5 m wide cab 3.0 m tall above the road's clearance"}
+  suspension: {assumed: true, basis: "a heavy truck's ride"}
+  isaac.physx: {basis: "the Model 3's (csb roadmap 043, scensim issues 100 and 102)"}
+  carla.physics.tire_friction_scale: {assumed: true, basis: "the Model 3's measured 1.2 (roadmap 051 K3); to measure on this body"}
+  carla.physics.drag_area: {assumed: true, basis: "UE4's PhysX vehicle drags with ChassisWidth x ChassisHeight; the body's box, 2.891 x 3.827 m"}
+  carla.physics.body_com: {assumed: true, basis: "the centre of the body's box"}
+  carla.physics.rear_axle_x: {basis: "measured: scensim_carla_world blueprint_boxes_0.9.16.yaml axles"}
+  carla.physics.max_steer_angle_deg: {assumed: true, basis: "to read from CARLA's physics control for the body"}
+  carla.physics.engine_moi: {assumed: true, basis: "the Model 3's: the single gear stands in for the engine"}
+  carla.physics.engine_damping: {assumed: true, basis: "the Model 3's"}
+  sensor_kit: {assumed: true, basis: "the Model 3's kit over the cab"}
+  sensors: {basis: "the Model 3's kit (acb acb_sensor_kit calibration)"}

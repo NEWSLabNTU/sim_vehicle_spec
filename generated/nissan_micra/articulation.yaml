@@ -1,0 +1,171 @@
+# Generated from vehicles/nissan_micra.yaml (spec_hash 9aba2f2b9963d6d96101304ce6bb946f47c1076ab84188a7fe9bbd12809ecdee) by sim_vehicle_spec.gen (`just generate`): do not edit; change the spec and regenerate.
+name: nissan_micra
+body: null
+spec_hash: 9aba2f2b9963d6d96101304ce6bb946f47c1076ab84188a7fe9bbd12809ecdee
+physics_hash: ef7a78a0a703f585bf9d74e7536043039096af40a6e240aacd104c0fc66bdeb4
+frame: 'base_link: x forward, y left, z up; the rear axle''s centre on the ground'
+links:
+  chassis:
+    shape:
+      box: [3.634, 1.845, 1.351]
+      center: [1.317, 0.0, 0.8255]
+    mass: 949.0
+    com: [1.561432034, 0.0, 0.562391992]
+    inertia: [447.376472833, 1221.971150833, 1312.9979655]
+  front_left_upright:
+    mass: 1.4
+    com: [2.49, 0.7005, 0.34]
+    inertia: [0.004264896, 0.006743333, 0.004264896]
+    position: [2.49, 0.7005, 0.34]
+  front_left_knuckle:
+    mass: 1.4
+    com: [2.49, 0.7005, 0.34]
+    inertia: [0.004264896, 0.006743333, 0.004264896]
+    position: [2.49, 0.7005, 0.34]
+  front_left_wheel:
+    shape:
+      cylinder: {radius: 0.34, width: 0.175, axis: y}
+    mass: 11.2
+    com: [2.49, 0.7005, 0.34]
+    inertia: [0.433183333, 0.8092, 0.433183333]
+    position: [2.49, 0.7005, 0.34]
+    contact: {static_friction: 1.0, dynamic_friction: 1.0, restitution: 0.0, combine: multiply}
+  front_right_upright:
+    mass: 1.4
+    com: [2.49, -0.7005, 0.34]
+    inertia: [0.004264896, 0.006743333, 0.004264896]
+    position: [2.49, -0.7005, 0.34]
+  front_right_knuckle:
+    mass: 1.4
+    com: [2.49, -0.7005, 0.34]
+    inertia: [0.004264896, 0.006743333, 0.004264896]
+    position: [2.49, -0.7005, 0.34]
+  front_right_wheel:
+    shape:
+      cylinder: {radius: 0.34, width: 0.175, axis: y}
+    mass: 11.2
+    com: [2.49, -0.7005, 0.34]
+    inertia: [0.433183333, 0.8092, 0.433183333]
+    position: [2.49, -0.7005, 0.34]
+    contact: {static_friction: 1.0, dynamic_friction: 1.0, restitution: 0.0, combine: multiply}
+  rear_left_upright:
+    mass: 1.4
+    com: [0.0, 0.7005, 0.34]
+    inertia: [0.004264896, 0.006743333, 0.004264896]
+    position: [0.0, 0.7005, 0.34]
+  rear_left_wheel:
+    shape:
+      cylinder: {radius: 0.34, width: 0.175, axis: y}
+    mass: 12.6
+    com: [0.0, 0.7005, 0.34]
+    inertia: [0.43675625, 0.8092, 0.43675625]
+    position: [0.0, 0.7005, 0.34]
+    contact: {static_friction: 1.0, dynamic_friction: 1.0, restitution: 0.0, combine: multiply}
+  rear_right_upright:
+    mass: 1.4
+    com: [0.0, -0.7005, 0.34]
+    inertia: [0.004264896, 0.006743333, 0.004264896]
+    position: [0.0, -0.7005, 0.34]
+  rear_right_wheel:
+    shape:
+      cylinder: {radius: 0.34, width: 0.175, axis: y}
+    mass: 12.6
+    com: [0.0, -0.7005, 0.34]
+    inertia: [0.43675625, 0.8092, 0.43675625]
+    position: [0.0, -0.7005, 0.34]
+    contact: {static_friction: 1.0, dynamic_friction: 1.0, restitution: 0.0, combine: multiply}
+joints:
+  front_left_suspension:
+    type: prismatic
+    parent: chassis
+    child: front_left_upright
+    origin: [2.49, 0.7005, 0.34]
+    axis: [0, 0, 1]
+    limits: [-0.09, 0.09]
+    drive: {type: position, stiffness: 26430.307105897, damping: 2523.908414004, target: -0.11044009}
+  front_left_steer:
+    type: revolute
+    parent: front_left_upright
+    child: front_left_knuckle
+    origin: [2.49, 0.7005, 0.34]
+    axis: [0, 0, 1]
+    limits: [-0.55, 0.55]
+    drive: {type: position, stiffness: 133713.365625, damping: 483.705178838}
+  front_left_spin:
+    type: revolute
+    parent: front_left_knuckle
+    child: front_left_wheel
+    origin: [2.49, 0.7005, 0.34]
+    axis: [0, 1, 0]
+    driven: true
+    drive: {type: effort, stiffness: 0.0, damping: 0.0, effort_limit: 2000.0, velocity_limit: 137.161410464}
+  front_right_suspension:
+    type: prismatic
+    parent: chassis
+    child: front_right_upright
+    origin: [2.49, -0.7005, 0.34]
+    axis: [0, 0, 1]
+    limits: [-0.09, 0.09]
+    drive: {type: position, stiffness: 26430.307105897, damping: 2523.908414004, target: -0.11044009}
+  front_right_steer:
+    type: revolute
+    parent: front_right_upright
+    child: front_right_knuckle
+    origin: [2.49, -0.7005, 0.34]
+    axis: [0, 0, 1]
+    limits: [-0.55, 0.55]
+    drive: {type: position, stiffness: 133713.365625, damping: 483.705178838}
+  front_right_spin:
+    type: revolute
+    parent: front_right_knuckle
+    child: front_right_wheel
+    origin: [2.49, -0.7005, 0.34]
+    axis: [0, 1, 0]
+    driven: true
+    drive: {type: effort, stiffness: 0.0, damping: 0.0, effort_limit: 2000.0, velocity_limit: 137.161410464}
+  rear_left_suspension:
+    type: prismatic
+    parent: chassis
+    child: rear_left_upright
+    origin: [0.0, 0.7005, 0.34]
+    axis: [0, 0, 1]
+    limits: [-0.09, 0.09]
+    drive: {type: position, stiffness: 15717.838488955, damping: 1500.943014142, target: -0.11044009}
+  rear_left_spin:
+    type: revolute
+    parent: rear_left_upright
+    child: rear_left_wheel
+    origin: [0.0, 0.7005, 0.34]
+    axis: [0, 1, 0]
+    driven: false
+    drive: {type: effort, stiffness: 0.0, damping: 0.0, effort_limit: 2000.0, velocity_limit: 137.161410464}
+  rear_right_suspension:
+    type: prismatic
+    parent: chassis
+    child: rear_right_upright
+    origin: [0.0, -0.7005, 0.34]
+    axis: [0, 0, 1]
+    limits: [-0.09, 0.09]
+    drive: {type: position, stiffness: 15717.838488955, damping: 1500.943014142, target: -0.11044009}
+  rear_right_spin:
+    type: revolute
+    parent: rear_right_upright
+    child: rear_right_wheel
+    origin: [0.0, -0.7005, 0.34]
+    axis: [0, 1, 0]
+    driven: false
+    drive: {type: effort, stiffness: 0.0, damping: 0.0, effort_limit: 2000.0, velocity_limit: 137.161410464}
+actuation: {steer: 'bicycle angle to the front steer joints'' targets, as Ackermann angles', steer_law: ackermann,
+  wheel_base: 2.49, wheel_tread: 1.401, wheel_radius: 0.34, max_steer_angle: 0.55, max_brake_torque: 2000.0,
+  drive_axle: front}
+choices: ['unsprung mass split: 0.8 wheel and 0.1 each upright and knuckle (rear 0.9 wheel)', 'wheel spin
+    inertia 0.5 x wheels.mass x r^2 (the spec''s), whatever the link''s mass', 'suspension drive targets
+    minus the static sag (q > 0 compresses), so the car rests at its design height (q = 0)', 'the chassis
+    box encloses the wheels: the consumer disables self-collisions', 'chassis centre of mass: where the
+    whole car''s is the spec''s, the unsprung masses at the hubs; the corners'' sprung masses split from
+    it', 'wheel off-axis inertia: at least a hoop''s of the spin inertia, so the tensor is physical',
+  'static sag 0.1104 m of travel +-0.09 m: a lifted wheel''s spring reaches its free length -0.0204 m
+    before the droop stop', 'steer drive: the front tyre''s largest scrub torque (mu N w / 4) moves it
+    0.001 rad; damping ratio 1 on the knuckle and wheel''s inertia about z', 'spin drive: effort (the
+    consumer applies the powertrain''s and brakes'' torque)', 'steer law: ackermann (steering.ackermann)',
+  'tyre: a rigid cylinder in Coulomb contact, no slip curve, no load sensitivity']

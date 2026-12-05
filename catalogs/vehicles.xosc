@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Generated from vehicles/carlamotors_firetruck.yaml (spec_hash 75fb4419a9706b10ff7592f466c3488554e1a8ff47fbddb2e52e4f3e17d083d9) by sim_vehicle_spec.gen (`just generate`): do not edit; change the spec and regenerate. -->
 <!-- Generated from vehicles/drift_mustang.yaml (spec_hash 07003bd3a4de860212e5b48770fed824450208867f8363644a81f5d54229736c) by sim_vehicle_spec.gen (`just generate`): do not edit; change the spec and regenerate. -->
 <!-- Generated from vehicles/mushr_nano.yaml (spec_hash 98040b92897a8bd725c322f20851151a321bfa47a7328adb094ff05a2996d492) by sim_vehicle_spec.gen (`just generate`): do not edit; change the spec and regenerate. -->
+<!-- Generated from vehicles/nissan_micra.yaml (spec_hash 9aba2f2b9963d6d96101304ce6bb946f47c1076ab84188a7fe9bbd12809ecdee) by sim_vehicle_spec.gen (`just generate`): do not edit; change the spec and regenerate. -->
 <!-- Generated from vehicles/tesla_model3.yaml (spec_hash 4087f1401f160b0c0e5998e81c9638b53e9b18774ec0a7530ed87610b76d4768) by sim_vehicle_spec.gen (`just generate`): do not edit; change the spec and regenerate. -->
 <!-- The simulated cars as SSv2 vehicles: one entry per spec, its body box and axles in the
      spec's base_link (the rear axle centre on the ground), model3d its body. A scenario refers to
@@ -10,6 +12,20 @@
 <OpenSCENARIO>
   <FileHeader author="sim_vehicle_spec" date="2026-10-23T00:00:00" description="Simulated cars, generated from sim_vehicle_spec's specs" revMajor="1" revMinor="1" />
   <Catalog name="vehicles">
+    <Vehicle name="carlamotors_firetruck" vehicleCategory="car" model3d="vehicle.carlamotors.firetruck">
+      <BoundingBox>
+        <Center x="2.425" y="0.0" z="1.913" />
+        <Dimensions width="2.891" height="3.827" length="8.468" />
+      </BoundingBox>
+      <Performance maxSpeed="$maxSpeed" maxAcceleration="$maxAcceleration" maxDeceleration="$maxDeceleration" />
+      <Axles>
+        <FrontAxle maxSteering="$maxSteering" positionX="4.995" wheelDiameter="1.14" trackWidth="2.022" positionZ="0.57" />
+        <RearAxle maxSteering="0.0" positionX="0.0" wheelDiameter="1.14" trackWidth="2.022" positionZ="0.57" />
+      </Axles>
+      <Properties>
+        <Property name="scensim.spec_hash" value="75fb4419a9706b10ff7592f466c3488554e1a8ff47fbddb2e52e4f3e17d083d9" />
+      </Properties>
+    </Vehicle>
     <Vehicle name="drift_mustang" vehicleCategory="car" model3d="vehicle.ford.mustang">
       <BoundingBox>
         <Center x="1.356" y="0.0" z="0.65" />
@@ -36,6 +52,20 @@
       </Axles>
       <Properties>
         <Property name="scensim.spec_hash" value="98040b92897a8bd725c322f20851151a321bfa47a7328adb094ff05a2996d492" />
+      </Properties>
+    </Vehicle>
+    <Vehicle name="nissan_micra" vehicleCategory="car" model3d="vehicle.nissan.micra">
+      <BoundingBox>
+        <Center x="1.317" y="0.0" z="0.75" />
+        <Dimensions width="1.845" height="1.501" length="3.634" />
+      </BoundingBox>
+      <Performance maxSpeed="$maxSpeed" maxAcceleration="$maxAcceleration" maxDeceleration="$maxDeceleration" />
+      <Axles>
+        <FrontAxle maxSteering="$maxSteering" positionX="2.49" wheelDiameter="0.68" trackWidth="1.401" positionZ="0.34" />
+        <RearAxle maxSteering="0.0" positionX="0.0" wheelDiameter="0.68" trackWidth="1.401" positionZ="0.34" />
+      </Axles>
+      <Properties>
+        <Property name="scensim.spec_hash" value="9aba2f2b9963d6d96101304ce6bb946f47c1076ab84188a7fe9bbd12809ecdee" />
       </Properties>
     </Vehicle>
     <Vehicle name="tesla_model3" vehicleCategory="car" model3d="vehicle.tesla.model3">

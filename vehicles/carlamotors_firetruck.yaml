@@ -246,7 +246,7 @@ provenance:
   inertia.inertia_box: {assumed: true, basis: "uniform box of the body"}
   wheels.mass: {assumed: true, basis: "a 22.5 in truck wheel and tyre"}
   tires: {assumed: true, basis: "dry asphalt; as the Model 3's"}
-  brakes.max_brake_torque: {basis: "NFPA 1901 (2016) 4.15.1: air brakes stop the apparatus from 20 mph within 35 ft at its estimated in-service weight; with the lag below that needs 6.5 m/s^2, 16,700 N m a wheel at 18 t on the 0.57 m wheel. FMVSS 121's 60 mph stop for a loaded single-unit truck (310 ft) then holds by a wide margin"}
+  brakes.max_brake_torque: {basis: "NFPA 1901 (2016) 4.15.1: air brakes stop the apparatus from 20 mph within 35 ft at its estimated in-service weight; with the lag below that needs 6.5 m/s^2, 16,700 N m a wheel at 18 t on the 0.57 m wheel. Context: FMVSS 121 Table II's 60 mph stop for a loaded single-unit truck (310 ft) alone would allow about 4 m/s^2, and holds here by a wide margin; CARLA 0.9.16's stock firetruck blueprint brakes at 3.67 m/s^2 peak (czp roadmap 074 E4), a blueprint, not a source"}
   brakes.distribution: {assumed: true, basis: "air brakes with a fixed axle split"}
   brakes.dead_time: {assumed: true, basis: "FMVSS 121 S5.3.3.1(a): a truck's brake chamber reaches 60 psi no more than 0.45 s after the pedal; 0.20 s dead and 0.30 s build-up reach half pressure at 0.41 s"}
   brakes.time_constant: {assumed: true, basis: "with dead_time, against FMVSS 121 S5.3.3.1(a)"}
@@ -256,7 +256,7 @@ provenance:
   powertrain.drive_axle: {basis: "a two-axle pumper drives its rear axle"}
   powertrain.gear_ratio: {assumed: true, basis: "Allison 3000 first gear 3.49 x an assumed rear axle 4.89 (no figure found), x 0.57 / 0.538 m (the body's wheel against a 315/80R22.5's). One gear stands in for the six: the ev model has one, and carla_physics.yaml needs an ev"}
   powertrain.motor_peak_torque: {assumed: true, basis: "Cummins L9 450 hp, 1250 lb-ft (1695 N m) (Pierce Enforcer spec sheet) x 0.85, an assumed automatic driveline's efficiency"}
-  powertrain.motor_peak_power: {assumed: true, basis: "the engine's 336 kW x 0.85 x 0.71, the share sized on the Micra K12 (nissan_micra.yaml, powertrain.motor_peak_power); no published acceleration found for a pumper. The point-mass model then reaches 35 mph in 12.8 s, inside NFPA 1901 (2016) 4.17.2's 25 s"}
+  powertrain.motor_peak_power: {assumed: true, basis: "drivetrain: ev stand-in sized to the Micra K12 source's 0-100; not a combustion model. The engine's 336 kW x 0.85 x 0.71, the share sized on the Micra K12 (nissan_micra.yaml, powertrain.motor_peak_power); no published acceleration found for a pumper. The point-mass model then reaches 35 mph in 12.8 s, inside NFPA 1901 (2016) 4.17.2's 25 s"}
   powertrain.motor_max_rpm: {assumed: true, basis: "the taper near a governed 65-68 mph: the point-mass model's top speed is 66 mph"}
   powertrain.motor_time_constant: {assumed: true, basis: "a turbo diesel's torque build-up through a torque converter"}
   powertrain.regen_max_torque: {assumed: true, basis: "engine brake on the overrun, ~0.5 m/s^2; regen stands for it"}

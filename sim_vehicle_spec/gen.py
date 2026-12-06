@@ -84,7 +84,8 @@ def carla_sensors(spec, header):
         carla = s.get("carla")
         if not carla:
             continue
-        entry = {"blueprint": carla["blueprint"], "parameters": carla_attributes(s)}
+        # id: the spec's sensor id, which a sensor fault names (scensim #198)
+        entry = {"id": name, "blueprint": carla["blueprint"], "parameters": carla_attributes(s)}
         if "intensity" in carla:
             # By semantic tag id: acb_bridge indexes it with each point's tag.
             entry["intensity"] = {"reflectance": specmod.lidar_reflectance(carla)}
@@ -94,7 +95,8 @@ def carla_sensors(spec, header):
            "sensors": sensors}
     return emit.comment(header) + emit.comment(
         "The sensors acb_bridge spawns on CARLA, keyed by the URDF frame each is mounted at\n"
-        "(the mounts come from Autoware's robot_description), with their blueprint attributes.\n"
+        "(the mounts come from Autoware's robot_description), with the spec's sensor id and\n"
+        "their blueprint attributes.\n"
         "A semantic lidar's intensity is reflectance[its tag] x cos(incidence), clamped to 0-255;\n"
         "reflectance is by CARLA semantic tag id:\n"
         + textwrap.fill(", ".join(f"{i}={n}" for i, n in enumerate(specmod.CARLA_SEMANTIC_TAGS)),

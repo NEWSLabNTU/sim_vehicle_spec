@@ -1,6 +1,7 @@
 # Generated from vehicles/nissan_micra.yaml (spec_hash 9aba2f2b9963d6d96101304ce6bb946f47c1076ab84188a7fe9bbd12809ecdee) by sim_vehicle_spec.gen (`just generate`): do not edit; change the spec and regenerate.
 # The sensors acb_bridge spawns on CARLA, keyed by the URDF frame each is mounted at
-# (the mounts come from Autoware's robot_description), with their blueprint attributes.
+# (the mounts come from Autoware's robot_description), with the spec's sensor id and
+# their blueprint attributes.
 # A semantic lidar's intensity is reflectance[its tag] x cos(incidence), clamped to 0-255;
 # reflectance is by CARLA semantic tag id:
 # 0=NONE, 1=Roads, 2=Sidewalks, 3=Buildings, 4=Walls, 5=Fences, 6=Poles, 7=TrafficLight,
@@ -11,6 +12,7 @@ spec_hash: 9aba2f2b9963d6d96101304ce6bb946f47c1076ab84188a7fe9bbd12809ecdee
 vehicle: {blueprint: vehicle.nissan.micra}
 sensors:
   top:
+    id: top
     blueprint: sensor.lidar.ray_cast_semantic
     parameters: {channels: '128', range: '200.0', rotation_frequency: '20.0', upper_fov: '15.0', lower_fov: '-25.0',
       points_per_second: '2621440', sensor_tick: '0.0', horizontal_fov: '360.0'}
@@ -18,11 +20,14 @@ sensors:
       reflectance: [30.0, 5.0, 12.0, 40.0, 40.0, 45.0, 50.0, 50.0, 150.0, 45.0, 20.0, 0.0, 50.0, 50.0,
         90.0, 90.0, 90.0, 80.0, 80.0, 60.0, 40.0, 45.0, 30.0, 2.0, 50.0, 12.0, 25.0, 15.0, 60.0]
   camera6/camera_link:
+    id: camera6
     blueprint: sensor.camera.rgb
     parameters: {image_size_x: '1280', image_size_y: '720', fov: '74.5', sensor_tick: '0.1'}
   imu_link:
+    id: imu
     blueprint: sensor.other.imu
     parameters: {sensor_tick: '0.01'}
   gnss_link:
+    id: gnss
     blueprint: sensor.other.gnss
     parameters: {sensor_tick: '0.1'}

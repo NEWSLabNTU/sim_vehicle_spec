@@ -88,6 +88,19 @@ class ShippedSpecTest(unittest.TestCase):
         out = gen.outputs(ROOT)["generated/drift_mustang/carla_sensors.yaml"]
         self.assertNotIn("zed", out)
 
+    def test_carla_sensors_name_each_sensors_spec_id(self):
+        """scensim #198: a sensor fault names the spec's sensor id; acb keys its sensors by the
+        CARLA key (carla.key, else the link), so each entry carries its id."""
+        for name, text in gen.outputs(ROOT).items():
+            if not name.endswith("/carla_sensors.yaml"):
+                continue
+            car = name.split("/")[1]
+            spec = specmod.load(ROOT / "vehicles" / f"{car}.yaml")
+            want = {(s.get("carla") or {}).get("key", s["link"]): sid
+                    for sid, s in (spec.doc.get("sensors") or {}).items() if s.get("carla")}
+            got = {k: v.get("id") for k, v in (yaml.safe_load(text)["sensors"] or {}).items()}
+            self.assertEqual(got, want, name)
+
     def test_camera_intrinsics(self):
         k = specmod.camera_intrinsics(1280, 720, 90.0)
         self.assertAlmostEqual(k[0], 640.0)

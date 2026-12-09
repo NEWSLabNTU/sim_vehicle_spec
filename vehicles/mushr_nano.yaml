@@ -10,7 +10,7 @@
 # 2026-11-22), not here. What stock does not say is marked "not stock's".
 spec_version: 2
 name: mushr_nano
-autoware_car: false            # an RL policy drives it (094 P2): no Autoware packages, no sensors
+autoware_car: false            # an RL policy drives it (094 P2): no Autoware packages
 description: WheeledLab's MuSHR nano v2 (2WD, the drift task's car), roadmap 094 P2
 
 body:
@@ -150,3 +150,43 @@ articulation:
 
 sensor_kit:
   mount: {x: 0.0, y: 0.0, z: 0.2, roll: 0.0, pitch: 0.0, yaw: 0.0}
+
+# The RealSense D435i of MuSHR's nano (scensim #226): its colour camera and its IMU, the two
+# halves of the visual-inertial odometry WheeledLab's real drift car steered by (arXiv
+# 2502.07380, section 4.1). The VIO is an estimator in scensim_batch, not a sensor. Both sit at
+# MuSHR's mount of the D435 in base_link (prl-mushr/mushr, master,
+# mushr_description/robots/mushr_nano.urdf.xacro: xyz 0.0123949 0 0.0550227, rpy 0), expressed
+# here in the sensor kit (z 0.2 above base_link); the IMU's own offset inside the camera is not
+# modelled. Nothing renders them on Isaac: the batch models them. The topics are MuSHR's
+# (realsense2_camera under camera:=/car/camera).
+sensors:
+  d435i_color:
+    type: camera
+    link: d435i_link
+    frame: d435i_color_optical_frame
+    topic: /car/camera/color/image_raw
+    info_topic: /car/camera/color/camera_info
+    mount: {x: 0.0123949, y: 0.0, z: -0.1449773, roll: 0.0, pitch: 0.0, yaw: 0.0}
+    width: 640
+    height: 480
+    horizontal_fov: 69.0     # deg
+    rate_hz: 30.0
+    isaac:
+      enabled: false
+  d435i_imu:
+    type: imu
+    link: d435i_imu_link
+    frame: d435i_imu_optical_frame
+    topic: /car/camera/imu
+    mount: {x: 0.0123949, y: 0.0, z: -0.1449773, roll: 0.0, pitch: 0.0, yaw: 0.0}
+    rate_hz: 200.0
+    isaac:
+      enabled: false
+
+provenance:
+  sensors.d435i_color: {basis: "prl-mushr/mushr (master) mushr_nano.urdf.xacro mounts the D435 at xyz 0.0123949 0 0.0550227, rpy 0 in base_link; racecar-uw-nano/sensors.launch starts realsense2_camera rs_camera.launch with its defaults; WheeledLab (arXiv 2502.07380, section 4.1): the real drift car's state from onboard VIO"}
+  sensors.d435i_color.rate_hz: {assumed: true, basis: "MuSHR's launch leaves color_fps at -1, the device's default profile, 30 fps; WheeledLab does not state its VIO's rate"}
+  sensors.d435i_color.width: {assumed: true, basis: "the device's default colour profile, 640 x 480 (MuSHR sets none)"}
+  sensors.d435i_color.horizontal_fov: {assumed: true, basis: "Intel's D435i datasheet: RGB 69 x 42 deg (the full 16:9 sensor; a 4:3 profile is narrower). Not used: the batch renders no image"}
+  sensors.d435i_imu: {basis: "the D435i's IMU (Bosch BMI055 per Intel's datasheet), in the camera at its mount; MuSHR's launch leaves enable_gyro and enable_accel false (realsense-ros ros1-legacy defaults), so this is WheeledLab's VIO's IMU, whose settings the paper does not state"}
+  sensors.d435i_imu.rate_hz: {assumed: true, basis: "the D435i's gyro runs at 200 or 400 Hz (Intel's datasheet); which one WheeledLab used is not stated"}

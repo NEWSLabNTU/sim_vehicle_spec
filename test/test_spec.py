@@ -464,6 +464,29 @@ class GeneratedTest(unittest.TestCase):
         with self.assertRaisesRegex(specmod.SpecError, "component_spin_drive: an effort drive"):
             specmod.validate(bad)
 
+    def test_the_mushr_carries_its_realsense_d435i(self):
+        """scensim #226: the drift task observes through the car's own sensors. WheeledLab's real
+        drift car used onboard VIO (arXiv 2502.07380, section 4.1), and MuSHR's nano carries a
+        RealSense D435i, so the spec has its colour camera and its IMU (the VIO is an estimator
+        in scensim_batch, not a sensor). Both sit at MuSHR's URDF mount of the D435 in base_link
+        (prl-mushr/mushr mushr_description/robots/mushr_nano.urdf.xacro); every number MuSHR does
+        not set has its provenance, marked assumed."""
+        spec = specmod.load(ROOT / "vehicles" / "mushr_nano.yaml")
+        s = specmod.sensors(spec)
+        self.assertEqual({k: v["type"] for k, v in s.items()},
+                         {"d435i_color": "camera", "d435i_imu": "imu"})
+        for name in s:
+            t, q = s[name]["base_link"]
+            for got, want in zip(t, (0.0123949, 0.0, 0.0550227)):
+                self.assertAlmostEqual(got, want, places=9)
+            self.assertEqual(tuple(round(v, 12) for v in q), (1.0, 0.0, 0.0, 0.0))
+            self.assertFalse(s[name]["enabled"])      # nothing renders it on Isaac: the batch models it
+        self.assertEqual(s["d435i_color"]["rate_hz"], 30.0)
+        prov = spec.doc["provenance"]
+        for key in ("sensors.d435i_color", "sensors.d435i_imu", "sensors.d435i_imu.rate_hz"):
+            self.assertIn("basis", prov[key])
+        self.assertTrue(prov["sensors.d435i_imu.rate_hz"].get("assumed"))
+
     def test_autoware_car_false_opts_a_car_out_and_nothing_else_is_taken(self):
         self.assertFalse(specmod.autoware_car(specmod.load(ROOT / "vehicles" / "mushr_nano.yaml")))
         self.assertTrue(specmod.autoware_car(specmod.load(ROOT / "vehicles" / "tesla_model3.yaml")))

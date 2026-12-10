@@ -1,4 +1,4 @@
-# Generated from vehicles/nissan_micra.yaml (spec_hash e1337447a384b9a5709f5a0449e2999f4ec6f5d19a9dfa7f55b1a8f595a0e278) by sim_vehicle_spec.gen (`just generate`): do not edit; change the spec and regenerate.
+# Generated from vehicles/nissan_micra.yaml (spec_hash f664e1b9c964fb7b42f35e492f646ff2aaf8ad5cc7576e7a4199a7f335a327c8) by sim_vehicle_spec.gen (`just generate`): do not edit; change the spec and regenerate.
 # The sensors acb_bridge spawns on CARLA, keyed by the URDF frame each is mounted at
 # (the mounts come from Autoware's robot_description), with the spec's sensor id and
 # their blueprint attributes.
@@ -8,6 +8,6 @@
 # 8=TrafficSigns, 9=Vegetation, 10=Terrain, 11=Sky, 12=Pedestrians, 13=Rider, 14=Car,
 # 15=Truck, 16=Bus, 17=Train, 18=Motorcycle, 19=Bicycle, 20=Static, 21=Dynamic, 22=Other,
 # 23=Water, 24=RoadLines, 25=Ground, 26=Bridge, 27=RailTrack, 28=GuardRail
-spec_hash: e1337447a384b9a5709f5a0449e2999f4ec6f5d19a9dfa7f55b1a8f595a0e278
+spec_hash: f664e1b9c964fb7b42f35e492f646ff2aaf8ad5cc7576e7a4199a7f335a327c8
 vehicle: {blueprint: vehicle.nissan.micra}
 sensors: {}

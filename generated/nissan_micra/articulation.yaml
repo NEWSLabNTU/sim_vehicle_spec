@@ -1,14 +1,14 @@
-# Generated from vehicles/nissan_micra.yaml (spec_hash e1337447a384b9a5709f5a0449e2999f4ec6f5d19a9dfa7f55b1a8f595a0e278) by sim_vehicle_spec.gen (`just generate`): do not edit; change the spec and regenerate.
+# Generated from vehicles/nissan_micra.yaml (spec_hash f664e1b9c964fb7b42f35e492f646ff2aaf8ad5cc7576e7a4199a7f335a327c8) by sim_vehicle_spec.gen (`just generate`): do not edit; change the spec and regenerate.
 name: nissan_micra
 body: null
-spec_hash: e1337447a384b9a5709f5a0449e2999f4ec6f5d19a9dfa7f55b1a8f595a0e278
-physics_hash: 16315d2a56a89eb3f4c467908151278339bf6a2d7c4369ab37ca4265e00ec939
+spec_hash: f664e1b9c964fb7b42f35e492f646ff2aaf8ad5cc7576e7a4199a7f335a327c8
+physics_hash: a3e734482a8878a65ce75fcf48a54c3e1914dba31c19bb87273fac61c76a09fe
 frame: 'base_link: x forward, y left, z up; the rear axle''s centre on the ground'
 links:
   chassis:
     shape:
-      box: [3.634, 1.845, 1.532]
-      center: [1.317, 0.0, 0.766]
+      box: [3.634, 1.845, 1.501]
+      center: [1.317, 0.0, 0.7505]
     mass: 929.0
     com: [1.561811625, 0.0, 0.562658773]
     inertia: [387.516866667, 1194.299175, 1233.441041667]

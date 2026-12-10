@@ -24,7 +24,7 @@ geometry:
   rear_overhang: 0.500
   left_overhang: 0.222
   right_overhang: 0.222
-  vehicle_height: 1.532
+  vehicle_height: 1.501
   max_steer_angle: 0.56
 
 mirror:
@@ -122,7 +122,7 @@ sensor_kit:
 # Where each number comes from. `assumed: true` marks an estimate to replace with a
 # measurement when one exists.
 provenance:
-  geometry: {basis: "CARLA 0.9.16 vehicle.nissan.micra (BP_NissanMicra), measured from the Isaac catalogue's vehicles.json: axles at x 1.173 and -1.317 m from the actor, track 1.401 m, wheel radius 0.34 m and width 0.237 m; overhangs from the render box (x -1.817 to 1.817 m, width 1.845 m, height 1.532 m) against the axles, the side ones from the track. A real K13 has a 2.450 m wheel base, 3.780 m length and 1.665 m width (ADAC Autokatalog, Micra K13 1.2 Acenta); kept as the body is"}
+  geometry: {basis: "CARLA 0.9.16 vehicle.nissan.micra (BP_NissanMicra), measured from the Isaac catalogue's vehicles.json: axles at x 1.173 and -1.317 m from the actor, track 1.401 m, wheel radius 0.34 m and width 0.237 m; overhangs from the render box (x -1.817 to 1.817 m, width 1.845 m) against the axles, the side ones from the track; the height is CARLA's box, 1.501 m (blueprint_boxes_0.9.16; the render is 1.532 m). A real K13 has a 2.450 m wheel base, 3.780 m length and 1.665 m width (ADAC Autokatalog, Micra K13 1.2 Acenta); kept as the body is"}
   geometry.generation: {basis: "CARLA's catalogue names no generation (carla.readthedocs.io 0.9.16 catalogue_vehicles). By the body's height (1.50 m) and width over the mirrors (1.85 m) the K13 (1.515 m, 1.870 m) is closer than the K12 (1.540, 1.920) or the K14 (1.455 m tall, 4.0 m long). Not conclusive: the body is shorter than every generation"}
   geometry.max_steer_angle: {assumed: true, basis: "a small hatch's turning circle of about 9.3 m between kerbs: atan(2.49 / (4.65 - 0.70)) = 0.56 rad; within CARLA's 70 deg wheel limit"}
   inertia.mass: {basis: "published: K13 1.2 kerb mass 985 kg (EU, with driver; ADAC Autokatalog, Micra K13 1.2 Acenta). Nissan's press kit gives from 915 kg without the driver"}

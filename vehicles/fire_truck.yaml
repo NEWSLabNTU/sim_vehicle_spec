@@ -19,15 +19,15 @@ body:
 # base_link is the rear axle centre on the ground, x forward, y left, z up. Metres, radians.
 geometry:
   wheel_base: 4.995
-  # The front track. The rear is 2.022 m (CARLA's body; a real pumper's dual rear wheels as
-  # one); the spec has one track, and it takes the steered axle's (133, 2026-12-10)
-  wheel_tread: 2.383
+  # The rear track, CARLA's measured one (blueprint_boxes): the front is 2.383 m. The spec
+  # has one track, and it takes CARLA's (the user's ruling, 2026-12-10)
+  wheel_tread: 2.022
   wheel_radius: 0.570
   wheel_width: 0.440
   front_overhang: 1.664
   rear_overhang: 1.809
-  left_overhang: 0.499
-  right_overhang: 0.499
+  left_overhang: 0.4345
+  right_overhang: 0.4345
   vehicle_height: 3.827
   max_steer_angle: 0.65
 
@@ -128,7 +128,7 @@ sensor_kit:
 # measurement when one exists.
 provenance:
   body: {basis: "the user's ruling of 2026-12-10 (scensim issue 171): vehicle.carlamotors.european_hgv has three axles (six wheels), and sim_vehicle_spec, acb, aib and sim_vehicle_ecu describe two; the firetruck is the long, heavy, braking-limited body with four wheels"}
-  geometry: {basis: "CARLA 0.9.16 vehicle.carlamotors.firetruck, measured from the Isaac catalogue's vehicles.json: axles at x 2.317 and -2.678 m from the actor, wheel radius 0.57 m and width 0.44 m; overhangs from the box (x -4.487 to 3.981 m, height 3.827 m) against the axles. The front track is 2.383 m and the rear 2.022 m (a real pumper's dual rear wheels as one); the spec has one track, the front's, and the side overhangs are half the 3.381 m width over the mirrors less it"}
+  geometry: {basis: "CARLA 0.9.16 vehicle.carlamotors.firetruck, measured from the Isaac catalogue's vehicles.json: axles at x 2.317 and -2.678 m from the actor, wheel radius 0.57 m and width 0.44 m; overhangs from the box (x -4.487 to 3.981 m, height 3.827 m) against the axles. The front track is 2.383 m and the rear 2.022 m (a real pumper's dual rear wheels as one); the spec has one track, CARLA's measured 2.022 m (blueprint_boxes_0.9.16, the user's ruling 2026-12-10), and the side overhangs are half CARLA's 2.891 m box width less it (the render is 3.381 m over the mirrors)"}
   geometry.max_steer_angle: {assumed: true, basis: "a custom-cab pumper's cramp angle of 40-45 deg on the inner wheel; 0.65 rad (37 deg) bicycle; within CARLA's 70 deg wheel limit"}
   inertia.mass: {assumed: true, basis: "loaded, near GVWR: Pierce Enforcer Top Mount PUC Pumper, GVWR 45,000 lb (20,412 kg), front axle 18,000 lb, rear 27,000 lb (Pierce spec sheet 43051). A Seagrave pumper tender: GVWR 47,000 lb, wheel base 183.5 in (Village of Alsip, 2025). FMVSS 121's 'loaded' is at GVWR"}
   inertia.com_front_fraction: {assumed: true, basis: "the axle ratings' share, 18,000 / 45,000 lb (Pierce spec sheet 43051); the real load split is not published"}

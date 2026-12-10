@@ -58,6 +58,20 @@ class TheBodies(unittest.TestCase):
             self.assertEqual(raw(name)["body"]["catalogue_model"], model)
             load(name)    # the spec validates
 
+    def test_each_box_is_carlas_measured_one(self):
+        # scensim's check_scenario_vehicles holds the catalog to CARLA 0.9.16's measured boxes
+        # (scensim_carla_world's blueprint_boxes_0.9.16.yaml), within 2 cm: length, width,
+        # height and one track. The fire truck's track is its rear one, 2.022 m (the front is
+        # 2.383 m; the user's ruling, 2026-12-10, takes CARLA's), and its width is the box's,
+        # not the render's over the mirrors.
+        for name, dims, track in (("nissan_micra", (3.633, 1.845, 1.501), 1.401),
+                                  ("fire_truck", (8.468, 2.891, 3.827), 2.022)):
+            _, got = spec.box(load(name))
+            for g, want in zip(got, dims):
+                self.assertAlmostEqual(g, want, delta=0.02, msg=name)
+            self.assertAlmostEqual(raw(name)["geometry"]["wheel_tread"], track, delta=0.02,
+                                   msg=name)
+
     def test_neither_is_an_autoware_car(self):
         # Both are driven by czp RL's policy and name no sensors (issue 171 measures dynamics
         # only), so neither is an Autoware car: autoware_sim_vehicle refuses an Autoware car

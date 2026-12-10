@@ -1,0 +1,146 @@
+# A Nissan Micra on CARLA's vehicle.nissan.micra body (scensim issue 171: one of three bodies
+# for czp RL's E1). The small, light, front-driven body beside the Model 3.
+#
+# CARLA does not say which Micra its model is. By its dimensions the K13 (2010-2017) is the
+# closest generation, so the published figures are the K13 1.2's (HR12, 59 kW, 5-speed). The
+# geometry is the CARLA body's, measured. The K13 is a combustion car, and its powertrain is
+# fitted in the spec's ev model to its published 0-100 km/h and top speed, as drift_mustang's
+# is (the user's ruling, 2026-12-10). See `provenance`. DRAFT (issue 171): not landed.
+spec_version: 2
+name: nissan_micra
+description: Nissan Micra K13 1.2 (985 kg, 59 kW front drive fitted in the ev model, ABS) on the CARLA vehicle.nissan.micra body
+
+body:
+  catalogue_model: vehicle.nissan.micra
+
+# base_link is the rear axle centre on the ground, x forward, y left, z up. Metres, radians.
+geometry:
+  wheel_base: 2.490
+  wheel_tread: 1.401
+  wheel_radius: 0.340
+  wheel_width: 0.237
+  front_overhang: 0.644
+  rear_overhang: 0.500
+  left_overhang: 0.222
+  right_overhang: 0.222
+  vehicle_height: 1.532
+  max_steer_angle: 0.56
+
+mirror:
+  min_longitudinal_offset: 1.5
+  max_longitudinal_offset: 2.6
+  min_lateral_offset: -1.1
+  max_lateral_offset: 1.1
+  min_height_offset: 0.8
+  max_height_offset: 1.3
+
+inertia:
+  mass: 985.0                 # kg, EU kerb (driver included)
+  com_front_fraction: 0.62
+  com_lateral: 0.0
+  com_height: 0.55
+  inertia_box: [3.63, 1.66, 1.50]
+
+wheels:
+  mass: 14.0
+  damping_rate: 0.25
+
+tires:
+  friction: 1.0
+  lat_stiff_max_load: 2.0
+  lat_stiff_value: 17.0
+  long_stiff_value: 2462.5    # kg (x g): 10 x a quarter-car rest load, as the Model 3's
+  friction_vs_slip: [[0.0, 1.0], [0.1, 1.0], [1.0, 0.8]]
+
+brakes:
+  max_brake_torque: 1500.0    # N m per wheel: past the tires, so a stop is friction-limited
+  hold_brake_torque: 800.0
+  distribution: dynamic_axle_load
+  dead_time: 0.08
+  time_constant: 0.06
+  abs: {enabled: true, slip_release: 0.2, slip_reapply: 0.05, release_rate: 8.0, apply_rate: 4.0, min_speed: 1.5}
+
+powertrain:
+  model: ev
+  max_drive_torque: 300.0     # N m per wheel (ideal only): ~3 m/s^2
+  drive_axle: front
+  # The fit: 2500 N at the road to 19 m/s, then 47.8 kW, which gives the published 0-100 km/h
+  # (13.7 s) and top speed (170 km/h) with the resistance below.
+  gear_ratio: 8.0
+  motor_peak_torque: 106.25   # N m at the motor: 106.25 x 8 / 0.34 = 2500 N at the road
+  motor_peak_power: 47800.0   # W: drag and rolling at 170 km/h
+  motor_max_rpm: 11500.0      # the taper starts at 10925 rpm (175 km/h), past the top speed
+  motor_time_constant: 0.10
+  # A combustion car has no regeneration: its engine braking is not modelled
+  regen_max_torque: 0.0
+  regen_max_power: 0.0
+  regen_fade_speeds: [1.0, 3.0]
+  traction_control: {enabled: false, slip_limit: 0.25, slip_reapply: 0.15, release_rate: 20.0, apply_rate: 5.0}
+
+resistance:
+  rolling_coefficient: 0.011
+  drag_coefficient: 0.33
+  frontal_area: 2.05
+  air_density: 1.2
+
+steering:
+  ackermann: true
+  time_constant: 0.0
+  rate_limit: 0.0
+
+suspension:
+  frequency: 1.5
+  damping_ratio: 0.4
+  travel: 0.18
+
+isaac:
+  physx:
+    substeps: 8
+    substep_threshold_speed: 5.0
+    min_active_slip_denominator: 1.0
+    min_passive_slip_denominator: 1.0
+    min_lateral_slip_denominator: 0.1
+    sticky_tire_threshold_speed: 0.2
+    sticky_tire_threshold_time: 1.0
+    longitudinal_sticky_tire_damping: 200.0
+    lateral_sticky_tire_damping: 3200.0
+
+carla:
+  physics:
+    tire_friction_scale: 1.2
+    drag_area: 2.770
+    body_com: [0.0, 0.0, 0.781]
+    rear_axle_x: -1.317
+    max_steer_angle_deg: 70.0
+    engine_moi: 0.05
+    engine_damping: 0.01
+
+sensor_kit:
+  mount: {x: 0.8, y: 0.0, z: 1.75, roll: 0.0, pitch: 0.0, yaw: 0.0}
+
+# Where each number comes from. `assumed: true` marks an estimate to replace with a
+# measurement when one exists.
+provenance:
+  geometry: {basis: "CARLA 0.9.16 vehicle.nissan.micra (BP_NissanMicra), measured from the Isaac catalogue's vehicles.json: axles at x 1.173 and -1.317 m from the actor, track 1.401 m, wheel radius 0.34 m and width 0.237 m; overhangs from the render box (x -1.817 to 1.817 m, width 1.845 m, height 1.532 m) against the axles, the side ones from the track. A real K13 has a 2.450 m wheel base, 3.780 m length and 1.665 m width (ADAC Autokatalog, Micra K13 1.2 Acenta); kept as the body is"}
+  geometry.generation: {basis: "CARLA's catalogue names no generation (carla.readthedocs.io 0.9.16 catalogue_vehicles). By the body's height (1.50 m) and width over the mirrors (1.85 m) the K13 (1.515 m, 1.870 m) is closer than the K12 (1.540, 1.920) or the K14 (1.455 m tall, 4.0 m long). Not conclusive: the body is shorter than every generation"}
+  geometry.max_steer_angle: {assumed: true, basis: "a small hatch's turning circle of about 9.3 m between kerbs: atan(2.49 / (4.65 - 0.70)) = 0.56 rad; within CARLA's 70 deg wheel limit"}
+  inertia.mass: {basis: "published: K13 1.2 kerb mass 985 kg (EU, with driver; ADAC Autokatalog, Micra K13 1.2 Acenta). Nissan's press kit gives from 915 kg without the driver"}
+  inertia.com_front_fraction: {assumed: true, basis: "a front-engined, front-driven small hatch's ~62:38; not published for the K13"}
+  inertia.com_height: {assumed: true, basis: "a small hatch 1.5 m tall"}
+  inertia.inertia_box: {assumed: true, basis: "uniform box of the body (the CARLA body's length, the real car's width and height)"}
+  wheels.mass: {assumed: true, basis: "a 175/60 R15 tyre on a steel wheel"}
+  tires: {assumed: true, basis: "the Model 3's stiffness per rest load; long_stiff_value 10 x a quarter-car rest load (985 / 4)"}
+  brakes: {assumed: true, basis: "past the tyres (1500 N m at 0.34 m is 4.4 kN a wheel, 1.8 g for the car), so a stop is friction-limited; ABS and EBD as the K13 has them. Published to check against: 100-0 km/h in 41.0 m (ADAC Autotest 05/2011, Micra 1.2 Acenta CVT, 1015 kg, half load, mean of 10 stops, 175/60 R15 Bridgestone B250)"}
+  brakes.dead_time: {assumed: true, basis: "the Model 3's hydraulics. CARLA has no command lag of its own (acb applies these), so it cannot be measured there: it stays assumed unless published data exists (the user's ruling, 2026-12-10)"}
+  brakes.time_constant: {assumed: true, basis: "as brakes.dead_time"}
+  powertrain: {basis: "an ev-model fit to the K13 1.2's published figures (the user's ruling, 2026-12-10): 59 kW at 6000 rpm, 110 N m at 4000 rpm, 0-100 km/h 13.7 s, 170 km/h (ADAC Autokatalog, Micra K13 1.2 Acenta, HR12, 5-speed). With the resistance below, 47.8 kW holds 170 km/h (the engine's 59 kW less the driveline); 2500 N at the road to 19 m/s then gives 13.6 s to 100 km/h in a point-mass integration (1.04 x the mass for the rotating parts). Gear ratios are not published; the fit's 8.0 sets only the motor's speed range. Front drive, an open differential, no traction control (not standard on the K13 1.2)"}
+  powertrain.motor_time_constant: {assumed: true, basis: "a naturally aspirated petrol engine's torque response, of order 0.1 s; not measurable on CARLA (as brakes.dead_time)"}
+  powertrain.regen: {basis: "a combustion car: no regeneration. Engine braking is not modelled"}
+  resistance.drag_coefficient: {basis: "published: Cd 0.33 (Nissan's K13 press kit, as reproduced by netcarshow.com, 2011 Micra)"}
+  resistance.frontal_area: {assumed: true, basis: "about 0.85 x width x height of a 1.665 m wide, 1.515 m tall hatch; not published"}
+  resistance.rolling_coefficient: {assumed: true, basis: "a small car's radial tyres on asphalt"}
+  suspension: {assumed: true, basis: "a small hatch: 1.5 Hz, damping 0.4, 18 cm travel"}
+  isaac.physx: {basis: "the Model 3's (csb roadmap 043's braking fix; scensim issues 100 and 102)"}
+  carla.physics: {assumed: true, basis: "the Model 3's scales and engine; drag_area the body's render box (1.845 x 1.501 m), body_com the box centre, rear_axle_x measured"}
+  carla.physics.max_steer_angle_deg: {basis: "vehicles.json: vehicle.nissan.micra's front wheels, max_steer_deg 70.0"}
+  sensor_kit: {assumed: true, basis: "a roof mount 0.2 m over the body; no sensors are named (issue 171 measures dynamics only)"}

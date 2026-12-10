@@ -1,0 +1,45 @@
+# Generated from vehicles/nissan_micra.yaml (spec_hash ca47232b45be96c0052784ca938102d6b33a75a40d1174e69f98e1c33e484963) by sim_vehicle_spec.gen (`just generate`): do not edit; change the spec and regenerate.
+# CARLA's physics for the car (VehiclePhysicsControl): applied to the ego by the CARLA
+# world server after the spawn (with SSv2) or by acb_bridge on attach (standalone), and
+# read back by acb_bridge. SI units; wheels front left, front right, rear left, rear
+# right; center_of_mass is CARLA's nudge of the body's own (CARLA's axes, y right).
+# Not modelled by CARLA, named here: the rear-wheel drive (CARLA drives its 4W
+# differential), ABS, regen and traction control, rolling resistance.
+spec_hash: ca47232b45be96c0052784ca938102d6b33a75a40d1174e69f98e1c33e484963
+physics_hash: 16315d2a56a89eb3f4c467908151278339bf6a2d7c4369ab37ca4265e00ec939
+blueprint: vehicle.nissan.micra
+vehicle:
+  mass: 985.0
+  center_of_mass: [0.2268, 0.0, -0.231]
+  drag_coefficient: 0.2442
+  max_rpm: 11500.0
+  torque_curve:
+  - [0.0, 106.25]
+  - [4296.1, 106.25]
+  - [5124.7, 89.07]
+  - [5953.3, 76.67]
+  - [6781.9, 67.3]
+  - [7610.5, 59.98]
+  - [8439.1, 54.09]
+  - [9267.8, 49.25]
+  - [10096.4, 45.21]
+  - [10925.0, 41.78]
+  - [11500.0, 0.0]
+  final_ratio: 8.0
+  forward_gears:
+  - {ratio: 1.0, down_ratio: 0.0, up_ratio: 0.0}
+  use_gear_autobox: true
+  moi: 0.05
+  damping_rate_full_throttle: 0.01
+  damping_rate_zero_throttle_clutch_engaged: 0.01
+  damping_rate_zero_throttle_clutch_disengaged: 0.01
+wheels:
+- {tire_friction: 1.2, damping_rate: 0.25, max_steer_angle_deg: 70.0, radius_m: 0.34, max_brake_torque: 1500.0,
+  max_handbrake_torque: 0.0, lat_stiff_max_load: 2.0, lat_stiff_value: 17.0, long_stiff_value: 2462.5}
+- {tire_friction: 1.2, damping_rate: 0.25, max_steer_angle_deg: 70.0, radius_m: 0.34, max_brake_torque: 1500.0,
+  max_handbrake_torque: 0.0, lat_stiff_max_load: 2.0, lat_stiff_value: 17.0, long_stiff_value: 2462.5}
+- {tire_friction: 1.2, damping_rate: 0.25, max_steer_angle_deg: 0.0, radius_m: 0.34, max_brake_torque: 1500.0,
+  max_handbrake_torque: 800.0, lat_stiff_max_load: 2.0, lat_stiff_value: 17.0, long_stiff_value: 2462.5}
+- {tire_friction: 1.2, damping_rate: 0.25, max_steer_angle_deg: 0.0, radius_m: 0.34, max_brake_torque: 1500.0,
+  max_handbrake_torque: 800.0, lat_stiff_max_load: 2.0, lat_stiff_value: 17.0, long_stiff_value: 2462.5}
+command_lags: {brake_dead_time: 0.08, brake_time_constant: 0.06, motor_time_constant: 0.1}

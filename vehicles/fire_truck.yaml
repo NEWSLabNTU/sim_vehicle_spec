@@ -1,0 +1,149 @@
+# A loaded fire engine (a pumper) on CARLA's vehicle.carlamotors.firetruck body (scensim issue
+# 171: one of three bodies for czp RL's E1). The long, heavy, braking-limited body.
+#
+# The heavy body is the firetruck and not vehicle.carlamotors.european_hgv: the HGV has three
+# axles, and the spec describes two (the user's ruling, 2026-12-10). The figures are a
+# single-rear-axle custom-cab pumper's (Pierce Enforcer: 45,000 lb GVWR, Cummins L9 450 hp),
+# loaded, and the braking and acceleration to check against are the published requirements
+# (NFPA 1901, FMVSS 121, ECE R13 N3), not one truck's test. The diesel and its automatic are
+# fitted in the spec's ev model (the user's ruling, 2026-12-10). The geometry is the CARLA
+# body's, measured. See `provenance`. DRAFT (issue 171): not landed.
+spec_version: 2
+name: fire_truck
+description: Single-rear-axle pumper, loaded (20 t, 450 hp diesel and automatic fitted in the ev model, air brakes, ABS) on the CARLA vehicle.carlamotors.firetruck body
+
+body:
+  catalogue_model: vehicle.carlamotors.firetruck
+
+# base_link is the rear axle centre on the ground, x forward, y left, z up. Metres, radians.
+geometry:
+  wheel_base: 4.995
+  # The front track. The rear is 2.022 m (CARLA's body; a real pumper's dual rear wheels as
+  # one); the spec has one track, and it takes the steered axle's (133, 2026-12-10)
+  wheel_tread: 2.383
+  wheel_radius: 0.570
+  wheel_width: 0.440
+  front_overhang: 1.664
+  rear_overhang: 1.809
+  left_overhang: 0.499
+  right_overhang: 0.499
+  vehicle_height: 3.827
+  max_steer_angle: 0.65
+
+mirror:
+  min_longitudinal_offset: 4.5
+  max_longitudinal_offset: 5.5
+  min_lateral_offset: -1.7
+  max_lateral_offset: 1.7
+  min_height_offset: 1.8
+  max_height_offset: 2.6
+
+inertia:
+  mass: 20000.0               # kg, loaded (water, equipment, crew), near the 20,412 kg GVWR
+  com_front_fraction: 0.40
+  com_lateral: 0.0
+  com_height: 1.40
+  inertia_box: [8.47, 2.50, 3.05]
+
+wheels:
+  mass: 120.0
+  damping_rate: 0.25
+
+tires:
+  friction: 1.0
+  lat_stiff_max_load: 2.0
+  lat_stiff_value: 17.0
+  long_stiff_value: 50000.0   # kg (x g): 10 x a quarter-vehicle rest load
+  friction_vs_slip: [[0.0, 1.0], [0.1, 1.0], [1.0, 0.8]]
+
+brakes:
+  max_brake_torque: 20000.0   # N m per wheel: 35 kN at 0.57 m, 7 m/s^2 for the truck
+  hold_brake_torque: 15000.0  # spring parking brakes
+  distribution: dynamic_axle_load
+  # Air brakes: a dead time, then the chamber pressure's build-up; 75 % of it at 0.57 s
+  # (ECE R13 allows 0.6 s), 50 % at 0.36 s (FMVSS 121: 60 psi within 0.45 s)
+  dead_time: 0.15
+  time_constant: 0.30
+  abs: {enabled: true, slip_release: 0.2, slip_reapply: 0.05, release_rate: 8.0, apply_rate: 4.0, min_speed: 1.5}
+
+powertrain:
+  model: ev
+  max_drive_torque: 6000.0    # N m per wheel (ideal only): ~2 m/s^2
+  drive_axle: rear
+  # The fit: 60 kN at the road to 4.8 m/s, then 286 kW (the engine's 336 kW less the
+  # driveline), governed at 68 mph (NFPA 1901 for a GVWR over 26,000 lb)
+  gear_ratio: 10.0
+  motor_peak_torque: 3420.0   # N m at the motor: 3420 x 10 / 0.57 = 60 kN at the road
+  motor_peak_power: 285600.0  # W
+  motor_max_rpm: 5100.0       # the taper ends here: 30.4 m/s (109 km/h, 68 mph); full to 4845 (104 km/h)
+  motor_time_constant: 0.30
+  regen_max_torque: 0.0
+  regen_max_power: 0.0
+  regen_fade_speeds: [1.0, 3.0]
+  traction_control: {enabled: false, slip_limit: 0.25, slip_reapply: 0.15, release_rate: 20.0, apply_rate: 5.0}
+
+resistance:
+  rolling_coefficient: 0.007
+  drag_coefficient: 0.80
+  frontal_area: 7.6
+  air_density: 1.2
+
+steering:
+  ackermann: true
+  time_constant: 0.0
+  rate_limit: 0.0
+
+suspension:
+  frequency: 1.8
+  damping_ratio: 0.3
+  travel: 0.15
+
+isaac:
+  physx:
+    substeps: 8
+    substep_threshold_speed: 5.0
+    min_active_slip_denominator: 1.0
+    min_passive_slip_denominator: 1.0
+    min_lateral_slip_denominator: 0.1
+    sticky_tire_threshold_speed: 0.2
+    sticky_tire_threshold_time: 1.0
+    longitudinal_sticky_tire_damping: 200.0
+    lateral_sticky_tire_damping: 3200.0
+
+carla:
+  physics:
+    tire_friction_scale: 1.2
+    drag_area: 12.941
+    body_com: [-0.253, 0.0, 1.913]
+    rear_axle_x: -2.678
+    max_steer_angle_deg: 70.0
+    engine_moi: 0.05
+    engine_damping: 0.01
+
+sensor_kit:
+  mount: {x: 3.0, y: 0.0, z: 4.0, roll: 0.0, pitch: 0.0, yaw: 0.0}
+
+# Where each number comes from. `assumed: true` marks an estimate to replace with a
+# measurement when one exists.
+provenance:
+  body: {basis: "the user's ruling of 2026-12-10 (scensim issue 171): vehicle.carlamotors.european_hgv has three axles (six wheels), and sim_vehicle_spec, acb, aib and sim_vehicle_ecu describe two; the firetruck is the long, heavy, braking-limited body with four wheels"}
+  geometry: {basis: "CARLA 0.9.16 vehicle.carlamotors.firetruck, measured from the Isaac catalogue's vehicles.json: axles at x 2.317 and -2.678 m from the actor, wheel radius 0.57 m and width 0.44 m; overhangs from the box (x -4.487 to 3.981 m, height 3.827 m) against the axles. The front track is 2.383 m and the rear 2.022 m (a real pumper's dual rear wheels as one); the spec has one track, the front's, and the side overhangs are half the 3.381 m width over the mirrors less it"}
+  geometry.max_steer_angle: {assumed: true, basis: "a custom-cab pumper's cramp angle of 40-45 deg on the inner wheel; 0.65 rad (37 deg) bicycle; within CARLA's 70 deg wheel limit"}
+  inertia.mass: {assumed: true, basis: "loaded, near GVWR: Pierce Enforcer Top Mount PUC Pumper, GVWR 45,000 lb (20,412 kg), front axle 18,000 lb, rear 27,000 lb (Pierce spec sheet 43051). A Seagrave pumper tender: GVWR 47,000 lb, wheel base 183.5 in (Village of Alsip, 2025). FMVSS 121's 'loaded' is at GVWR"}
+  inertia.com_front_fraction: {assumed: true, basis: "the axle ratings' share, 18,000 / 45,000 lb (Pierce spec sheet 43051); the real load split is not published"}
+  inertia.com_height: {assumed: true, basis: "a loaded pumper's water tank above the frame rails"}
+  inertia.inertia_box: {assumed: true, basis: "uniform box: the body's length, a 100 in (2.54 m) wide body and the Pierce sheet's 10 ft height"}
+  wheels.mass: {assumed: true, basis: "a 22.5 in steel wheel and tyre"}
+  tires: {assumed: true, basis: "the Model 3's stiffness per rest load; long_stiff_value 10 x a quarter-vehicle rest load (20000 / 4)"}
+  brakes: {assumed: true, basis: "air drum brakes with ABS (FMVSS 121 S5.1.6). Published to check against, requirements not one truck's test: NFPA 1901, a fully loaded vehicle from 20 mph stops within 35 ft on a level dry road (as cited by USFA FA-248, Safe Operations of Fire Tankers); FMVSS 121 Table II, a loaded single-unit truck from 60 mph within 310 ft, unloaded 335 ft (49 CFR 571.121); ECE R13 Annex 4 2.1.1, category N3 type-0 engine disconnected from 60 km/h, s <= 0.15 v + v^2/130 and a mean fully developed deceleration of at least 5.0 m/s^2"}
+  brakes.dead_time: {assumed: true, basis: "bounded by published limits, not a measurement: ECE R13 Annex 6 2.4 (75 % of the asymptotic chamber pressure within 0.6 s of a 0.2 s actuation) and FMVSS 121 S5.3.3.1(a) (60 psi within 0.45 s of the first movement of the control). With time_constant, 75 % at 0.57 s and 50 % at 0.36 s"}
+  brakes.time_constant: {assumed: true, basis: "as brakes.dead_time"}
+  powertrain: {basis: "an ev-model fit to a single-rear-axle pumper's published drive (the user's ruling, 2026-12-10): Cummins L9 450 hp (336 kW) at 2100 rpm, 1250 lb-ft (1695 N m) at 1200 rpm (Pierce spec sheet 43051; Topeka MTAA tanker bid), an Allison 3000 EVS (3.46 / 1.86 / 1.41 / 1.00 / 0.75 / 0.65; Allison Vocational Model Guide). 286 kW at the road is 0.85 of the engine's. 60 kN at the road is the first gear's tractive force, below the rear axle's grip (about 0.8 x 12,000 kg x g). The final drive is not published; the fit's 10.0 sets only the motor's speed range. Governed at 68 mph (NFPA 1901 for a GVWR over 26,000 lb, as cited by Firehouse, 'Low-end torque'). Published to check against: NFPA 1901, 35 mph within 25 s on a level road (same source); the fit reaches it in about 10 s at 20 t in a point-mass integration"}
+  powertrain.motor_time_constant: {assumed: true, basis: "a turbo diesel's torque build-up and the torque converter, of order 0.3 s; not measurable on CARLA (CARLA has no command lag; the user's ruling, 2026-12-10)"}
+  powertrain.regen: {basis: "a diesel: no regeneration. Engine and exhaust braking are not modelled"}
+  resistance: {assumed: true, basis: "a box body: Cd about 0.8, frontal area 2.5 m x 3.05 m; truck radials roll at about 0.007"}
+  suspension: {assumed: true, basis: "leaf springs on a heavy chassis: 1.8 Hz, damping 0.3, 15 cm travel"}
+  isaac.physx: {basis: "the Model 3's (csb roadmap 043's braking fix; scensim issues 100 and 102); not tuned for a 20 t vehicle"}
+  carla.physics: {assumed: true, basis: "the Model 3's scales and engine; drag_area the body's render box (3.381 x 3.827 m), body_com the box centre, rear_axle_x measured"}
+  carla.physics.max_steer_angle_deg: {basis: "vehicles.json: vehicle.carlamotors.firetruck's front wheels, max_steer_deg 70.0"}
+  sensor_kit: {assumed: true, basis: "a cab-roof mount; no sensors are named (issue 171 measures dynamics only)"}

@@ -58,6 +58,14 @@ class TheBodies(unittest.TestCase):
             self.assertEqual(raw(name)["body"]["catalogue_model"], model)
             load(name)    # the spec validates
 
+    def test_neither_is_an_autoware_car(self):
+        # Both are driven by czp RL's policy and name no sensors (issue 171 measures dynamics
+        # only), so neither is an Autoware car: autoware_sim_vehicle refuses an Autoware car
+        # without sensors.
+        for name in ("nissan_micra", "fire_truck"):
+            self.assertIs(raw(name).get("autoware_car"), False, name)
+            self.assertFalse(spec.autoware_car(load(name)), name)
+
     def test_the_hgv_is_not_used(self):
         """Three axles: no spec is for it (the user's ruling, 2026-12-10)."""
         for p in (ROOT / "vehicles").glob("*.yaml"):

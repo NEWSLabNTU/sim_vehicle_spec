@@ -7,9 +7,10 @@
 # loaded, and the braking and acceleration to check against are the published requirements
 # (NFPA 1901, FMVSS 121, ECE R13 N3), not one truck's test. The diesel and its automatic are
 # fitted in the spec's ev model (the user's ruling, 2026-12-10). The geometry is the CARLA
-# body's, measured. See `provenance`. DRAFT (issue 171): not landed.
+# body's, measured. See `provenance`.
 spec_version: 2
 name: fire_truck
+autoware_car: false            # czp RL's policy drives it (scensim issue 171): no Autoware packages
 description: Single-rear-axle pumper, loaded (20 t, 450 hp diesel and automatic fitted in the ev model, air brakes, ABS) on the CARLA vehicle.carlamotors.firetruck body
 
 body:

@@ -1,4 +1,4 @@
-# Generated from vehicles/fire_truck.yaml (spec_hash e6ad5836b62e137beb2ec066e90de982fb4e52682a76e50c3f7aeea294ef7f24) by sim_vehicle_spec.gen (`just generate`): do not edit; change the spec and regenerate.
+# Generated from vehicles/fire_truck.yaml (spec_hash 21ae5fb0d24b2664babe1392097b9c05d4a98b3444d46e24ed6a6ae9fa02ade9) by sim_vehicle_spec.gen (`just generate`): do not edit; change the spec and regenerate.
 # The sensors acb_bridge spawns on CARLA, keyed by the URDF frame each is mounted at
 # (the mounts come from Autoware's robot_description), with the spec's sensor id and
 # their blueprint attributes.
@@ -8,6 +8,6 @@
 # 8=TrafficSigns, 9=Vegetation, 10=Terrain, 11=Sky, 12=Pedestrians, 13=Rider, 14=Car,
 # 15=Truck, 16=Bus, 17=Train, 18=Motorcycle, 19=Bicycle, 20=Static, 21=Dynamic, 22=Other,
 # 23=Water, 24=RoadLines, 25=Ground, 26=Bridge, 27=RailTrack, 28=GuardRail
-spec_hash: e6ad5836b62e137beb2ec066e90de982fb4e52682a76e50c3f7aeea294ef7f24
+spec_hash: 21ae5fb0d24b2664babe1392097b9c05d4a98b3444d46e24ed6a6ae9fa02ade9
 vehicle: {blueprint: vehicle.carlamotors.firetruck}
 sensors: {}

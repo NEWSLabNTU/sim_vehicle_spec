@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Generated from vehicles/drift_mustang.yaml (spec_hash 07003bd3a4de860212e5b48770fed824450208867f8363644a81f5d54229736c) by sim_vehicle_spec.gen (`just generate`): do not edit; change the spec and regenerate. -->
-<!-- Generated from vehicles/fire_truck.yaml (spec_hash 21ae5fb0d24b2664babe1392097b9c05d4a98b3444d46e24ed6a6ae9fa02ade9) by sim_vehicle_spec.gen (`just generate`): do not edit; change the spec and regenerate. -->
+<!-- Generated from vehicles/fire_truck.yaml (spec_hash 70b5603b0e9b9584ad1e15f75d0862e4b1157c039062cf70bbcd035e5f1ce6a4) by sim_vehicle_spec.gen (`just generate`): do not edit; change the spec and regenerate. -->
 <!-- Generated from vehicles/mushr_nano.yaml (spec_hash 45bc2d343100a7df2ca3aa4945345ad7cc65851a40fa2cb3846c80cf2b2db98b) by sim_vehicle_spec.gen (`just generate`): do not edit; change the spec and regenerate. -->
-<!-- Generated from vehicles/nissan_micra.yaml (spec_hash e1337447a384b9a5709f5a0449e2999f4ec6f5d19a9dfa7f55b1a8f595a0e278) by sim_vehicle_spec.gen (`just generate`): do not edit; change the spec and regenerate. -->
+<!-- Generated from vehicles/nissan_micra.yaml (spec_hash f664e1b9c964fb7b42f35e492f646ff2aaf8ad5cc7576e7a4199a7f335a327c8) by sim_vehicle_spec.gen (`just generate`): do not edit; change the spec and regenerate. -->
 <!-- Generated from vehicles/tesla_model3.yaml (spec_hash 4087f1401f160b0c0e5998e81c9638b53e9b18774ec0a7530ed87610b76d4768) by sim_vehicle_spec.gen (`just generate`): do not edit; change the spec and regenerate. -->
 <!-- The simulated cars as SSv2 vehicles: one entry per spec, its body box and axles in the
      spec's base_link (the rear axle centre on the ground), model3d its body. A scenario refers to
@@ -29,15 +29,15 @@
     <Vehicle name="fire_truck" vehicleCategory="car" model3d="vehicle.carlamotors.firetruck">
       <BoundingBox>
         <Center x="2.425" y="0.0" z="1.913" />
-        <Dimensions width="3.381" height="3.827" length="8.468" />
+        <Dimensions width="2.891" height="3.827" length="8.468" />
       </BoundingBox>
       <Performance maxSpeed="$maxSpeed" maxAcceleration="$maxAcceleration" maxDeceleration="$maxDeceleration" />
       <Axles>
-        <FrontAxle maxSteering="$maxSteering" positionX="4.995" wheelDiameter="1.14" trackWidth="2.383" positionZ="0.57" />
-        <RearAxle maxSteering="0.0" positionX="0.0" wheelDiameter="1.14" trackWidth="2.383" positionZ="0.57" />
+        <FrontAxle maxSteering="$maxSteering" positionX="4.995" wheelDiameter="1.14" trackWidth="2.022" positionZ="0.57" />
+        <RearAxle maxSteering="0.0" positionX="0.0" wheelDiameter="1.14" trackWidth="2.022" positionZ="0.57" />
       </Axles>
       <Properties>
-        <Property name="scensim.spec_hash" value="21ae5fb0d24b2664babe1392097b9c05d4a98b3444d46e24ed6a6ae9fa02ade9" />
+        <Property name="scensim.spec_hash" value="70b5603b0e9b9584ad1e15f75d0862e4b1157c039062cf70bbcd035e5f1ce6a4" />
       </Properties>
     </Vehicle>
     <Vehicle name="mushr_nano" vehicleCategory="car">
@@ -56,8 +56,8 @@
     </Vehicle>
     <Vehicle name="nissan_micra" vehicleCategory="car" model3d="vehicle.nissan.micra">
       <BoundingBox>
-        <Center x="1.317" y="0.0" z="0.766" />
-        <Dimensions width="1.845" height="1.532" length="3.634" />
+        <Center x="1.317" y="0.0" z="0.75" />
+        <Dimensions width="1.845" height="1.501" length="3.634" />
       </BoundingBox>
       <Performance maxSpeed="$maxSpeed" maxAcceleration="$maxAcceleration" maxDeceleration="$maxDeceleration" />
       <Axles>
@@ -65,7 +65,7 @@
         <RearAxle maxSteering="0.0" positionX="0.0" wheelDiameter="0.68" trackWidth="1.401" positionZ="0.34" />
       </Axles>
       <Properties>
-        <Property name="scensim.spec_hash" value="e1337447a384b9a5709f5a0449e2999f4ec6f5d19a9dfa7f55b1a8f595a0e278" />
+        <Property name="scensim.spec_hash" value="f664e1b9c964fb7b42f35e492f646ff2aaf8ad5cc7576e7a4199a7f335a327c8" />
       </Properties>
     </Vehicle>
     <Vehicle name="tesla_model3" vehicleCategory="car" model3d="vehicle.tesla.model3">

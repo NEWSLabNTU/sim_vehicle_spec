@@ -1,12 +1,12 @@
-# Generated from vehicles/fire_truck.yaml (spec_hash 21ae5fb0d24b2664babe1392097b9c05d4a98b3444d46e24ed6a6ae9fa02ade9) by sim_vehicle_spec.gen (`just generate`): do not edit; change the spec and regenerate.
+# Generated from vehicles/fire_truck.yaml (spec_hash 70b5603b0e9b9584ad1e15f75d0862e4b1157c039062cf70bbcd035e5f1ce6a4) by sim_vehicle_spec.gen (`just generate`): do not edit; change the spec and regenerate.
 # CARLA's physics for the car (VehiclePhysicsControl): applied to the ego by the CARLA
 # world server after the spawn (with SSv2) or by acb_bridge on attach (standalone), and
 # read back by acb_bridge. SI units; wheels front left, front right, rear left, rear
 # right; center_of_mass is CARLA's nudge of the body's own (CARLA's axes, y right).
 # Not modelled by CARLA, named here: the rear-wheel drive (CARLA drives its 4W
 # differential), ABS, regen and traction control, rolling resistance.
-spec_hash: 21ae5fb0d24b2664babe1392097b9c05d4a98b3444d46e24ed6a6ae9fa02ade9
-physics_hash: 24853a17babce4af6760d4819d7a221f5368152773043a7a6164e264daa40b35
+spec_hash: 70b5603b0e9b9584ad1e15f75d0862e4b1157c039062cf70bbcd035e5f1ce6a4
+physics_hash: fe0536943b020476897ae23173a0c6d7437dc61f4c733b168638d31372bc79fd
 blueprint: vehicle.carlamotors.firetruck
 vehicle:
   mass: 20000.0

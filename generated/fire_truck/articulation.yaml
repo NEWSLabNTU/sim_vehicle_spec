@@ -1,7 +1,7 @@
-# Generated from vehicles/fire_truck.yaml (spec_hash e6ad5836b62e137beb2ec066e90de982fb4e52682a76e50c3f7aeea294ef7f24) by sim_vehicle_spec.gen (`just generate`): do not edit; change the spec and regenerate.
+# Generated from vehicles/fire_truck.yaml (spec_hash 21ae5fb0d24b2664babe1392097b9c05d4a98b3444d46e24ed6a6ae9fa02ade9) by sim_vehicle_spec.gen (`just generate`): do not edit; change the spec and regenerate.
 name: fire_truck
 body: null
-spec_hash: e6ad5836b62e137beb2ec066e90de982fb4e52682a76e50c3f7aeea294ef7f24
+spec_hash: 21ae5fb0d24b2664babe1392097b9c05d4a98b3444d46e24ed6a6ae9fa02ade9
 physics_hash: 24853a17babce4af6760d4819d7a221f5368152773043a7a6164e264daa40b35
 frame: 'base_link: x forward, y left, z up; the rear axle''s centre on the ground'
 links:

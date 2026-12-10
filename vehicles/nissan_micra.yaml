@@ -5,9 +5,10 @@
 # closest generation, so the published figures are the K13 1.2's (HR12, 59 kW, 5-speed). The
 # geometry is the CARLA body's, measured. The K13 is a combustion car, and its powertrain is
 # fitted in the spec's ev model to its published 0-100 km/h and top speed, as drift_mustang's
-# is (the user's ruling, 2026-12-10). See `provenance`. DRAFT (issue 171): not landed.
+# is (the user's ruling, 2026-12-10). See `provenance`.
 spec_version: 2
 name: nissan_micra
+autoware_car: false            # czp RL's policy drives it (scensim issue 171): no Autoware packages
 description: Nissan Micra K13 1.2 (985 kg, 59 kW front drive fitted in the ev model, ABS) on the CARLA vehicle.nissan.micra body
 
 body:

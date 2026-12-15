@@ -249,6 +249,34 @@ class ValidationTest(unittest.TestCase):
         bad["sensors"]["top"]["min_range"] = 20.0
         self.refused(bad, "min_range 20.0")
 
+    def test_a_radar(self):
+        """A corner radar: its range and its full fields of view reach CARLA's radar."""
+        d = doc()
+        radar = {"type": "radar", "link": "rear_left", "frame": "rear_left",
+                 "topic": "/sensing/radar/rear_left/scan",
+                 "mount": {"x": -3.0, "y": 0.8, "z": -1.0, "roll": 0.0, "pitch": 0.0, "yaw": 2.75},
+                 "range": 80.0, "horizontal_fov": 160.0, "vertical_fov": 20.0, "rate_hz": 20.0,
+                 "carla": {"blueprint": "sensor.other.radar",
+                           "attributes": {"points_per_second": 100000}}}
+        d["sensors"]["rear_left"] = radar
+        specmod.validate(d)
+        self.assertEqual(gen.carla_attributes(radar),
+                         {"range": "80.0", "horizontal_fov": "160.0", "vertical_fov": "20.0",
+                          "sensor_tick": "0.05", "points_per_second": "100000"})
+        bad = copy.deepcopy(d)
+        del bad["sensors"]["rear_left"]["range"]
+        self.refused(bad, "sensors.rear_left: a radar needs range")
+        for value in (180.0, 0.0, [-10.0, 10.0], True):
+            bad = copy.deepcopy(d)
+            bad["sensors"]["rear_left"]["horizontal_fov"] = value
+            self.refused(bad, "sensors.rear_left.horizontal_fov")
+        bad = copy.deepcopy(d)
+        bad["sensors"]["rear_left"]["range"] = -1.0
+        self.refused(bad, "sensors.rear_left.range")
+        bad = copy.deepcopy(d)
+        bad["sensors"]["rear_left"]["channels"] = 4
+        self.refused(bad, "unknown key(s) ['channels'] for a radar")
+
     def test_links_are_unique(self):
         d = doc()
         d["sensors"]["imu2"] = copy.deepcopy(d["sensors"]["imu"])

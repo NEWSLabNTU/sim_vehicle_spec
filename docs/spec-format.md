@@ -197,7 +197,7 @@ same fingerprint as before the section existed.
 ```yaml
 sensors:
   <name>:
-    type: lidar | camera | imu | gnss
+    type: lidar | camera | imu | gnss | radar
     calibration_key: <key>   # its key in sensor_kit_calibration.yaml (default: link)
     link: <urdf link>        # the link the mount places, child of sensor_kit_base_link
     frame: <frame_id>        # the messages' frame; a child of link (identity, or the
@@ -215,6 +215,7 @@ sensors:
     # lidar:  channels, rate_hz, range, vertical_fov; horizontal_fov, beams, min_range, message
     # camera: width, height, horizontal_fov (deg), rate_hz, info_topic
     # imu, gnss: rate_hz
+    # radar:  range (m), horizontal_fov, vertical_fov (deg, full angles), rate_hz
 ```
 
 The generator writes the mounts to `sensor_kit_calibration.yaml` (under the calibration
@@ -225,7 +226,13 @@ also carries `k`, the pinhole matrix from its width, height and horizontal FOV.
 A sensor's CARLA attributes come from the shared fields where they say the same thing (lidar:
 `channels`, `range`, `rotation_frequency` from `rate_hz`, `upper_fov` and `lower_fov` from
 `vertical_fov`; camera: `image_size_x`, `image_size_y`, `fov`, `sensor_tick` from `rate_hz`;
-imu, gnss: `sensor_tick` from `rate_hz`), then from `carla.attributes`.
+imu, gnss: `sensor_tick` from `rate_hz`; radar: `range`, `horizontal_fov`, `vertical_fov`,
+`sensor_tick` from `rate_hz`), then from `carla.attributes`.
+
+A radar's two fields of view are full angles centred on the sensor's x, each below 180 deg. Its
+blueprint is `sensor.other.radar`, whose rays per second are `carla.attributes`'
+`points_per_second`: CARLA's default, 1500, is for its default 30 deg, and a wide radar needs
+more. acb_bridge publishes it as `radar_msgs/RadarScan`. The Isaac rig has no radar.
 
 A lidar's `message` is `point_cloud` (default), or `laser_scan` for a planar scanner, such as a
 RoboRacer's Hokuyo UST-10LX:

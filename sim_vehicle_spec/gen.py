@@ -72,8 +72,12 @@ def carla_attributes(sensor):
         out["fov"] = sensor["horizontal_fov"]
         if "rate_hz" in sensor:
             out["sensor_tick"] = 1.0 / sensor["rate_hz"]
-    elif "rate_hz" in sensor:
-        out["sensor_tick"] = 1.0 / sensor["rate_hz"]
+    else:
+        if t == "radar":
+            for k in ("range", "horizontal_fov", "vertical_fov"):
+                out[k] = sensor[k]
+        if "rate_hz" in sensor:
+            out["sensor_tick"] = 1.0 / sensor["rate_hz"]
     out.update((sensor.get("carla") or {}).get("attributes") or {})
     return {k: _attr(v) for k, v in out.items()}
 

@@ -19,7 +19,7 @@ SPEC_VERSION = 2
 # realizes them; its tests check the two lists agree).
 MODELS = ("ideal", "physx", "ev", "fmu", "component")
 DRIVE_AXLES = ("rear", "front", "all")
-SENSOR_TYPES = ("lidar", "camera", "imu", "gnss")
+SENSOR_TYPES = ("lidar", "camera", "imu", "gnss", "radar")
 MOUNT_KEYS = ("x", "y", "z", "roll", "pitch", "yaw")
 
 # section -> (required keys, optional keys)
@@ -145,6 +145,7 @@ SENSOR_EXTRA = {
     "camera": ("width", "height", "horizontal_fov", "rate_hz", "info_topic"),
     "imu": ("rate_hz",),
     "gnss": ("rate_hz",),
+    "radar": ("range", "horizontal_fov", "vertical_fov", "rate_hz"),
 }
 # a lidar's `message`: a spinning lidar's cloud, or a planar scanner's LaserScan (scensim 091 W19)
 LIDAR_MESSAGES = ("point_cloud", "laser_scan")
@@ -462,6 +463,8 @@ def validate(doc, where="spec"):
                     fail(f"{where_s}: a camera needs {k}")
         if t == "lidar":
             _check_planar(s, where_s, fail)
+        if t == "radar":
+            _check_radar(s, where_s, fail)
         carla = s.get("carla")
         if carla is not None:
             if not isinstance(carla, dict):
@@ -586,6 +589,21 @@ def _check_planar(s, where, fail):
     if abs(columns - round(columns)) > 1e-6:
         fail(f"{where}: {beams} beams over {hfov} deg is a step of {hfov / (beams - 1):g} deg, "
              "which does not divide 360 deg into whole columns")
+
+
+def _check_radar(s, where, fail):
+    """A radar's range (m) and its two fields of view: full angles in degrees, centred on the
+    sensor's x. CARLA's radar aims its rays at a plane ahead, so each is below 180."""
+    for k in ("range", "horizontal_fov", "vertical_fov"):
+        if k not in s:
+            fail(f"{where}: a radar needs {k}")
+        v = s[k]
+        number = isinstance(v, (int, float)) and not isinstance(v, bool)
+        if k == "range":
+            if not (number and 0 < v < math.inf):
+                fail(f"{where}.range {v!r}: m, above 0")
+        elif not (number and 0 < v < 180):
+            fail(f"{where}.{k} {v!r}: one angle in degrees, in (0, 180)")
 
 
 def planar_columns(sensor):
